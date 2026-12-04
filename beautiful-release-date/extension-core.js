@@ -11,7 +11,7 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.66';
+  let BRD_VERSION = '1.11.67';
   let BRD_CHANGELOG_LINES = [
     "Added Spotify Search heuristic to find the true original release date of tracks, bypassing the 'Remastered' dates."
   ];
@@ -1088,18 +1088,13 @@
           Spicetify.showNotification("BRD Error: Could not find target container!");
       }
 
-      // Auto-refresh: re-inject #releaseDate if Spicy Lyrics re-renders its DOM while in fullscreen
-      if (spicyFullscreen && localStorage.getItem('spicyLyricsFullscreen') !== 'false') {
-          if (window.BRD_STATE.spicyAutoCheck) clearInterval(window.BRD_STATE.spicyAutoCheck);
-          window.BRD_STATE.spicyAutoCheck = setInterval(() => {
-              if (!spicyPage?.querySelector('#releaseDate')) {
-                  displayReleaseDate();
-              }
-          }, 3000);
-      } else if (window.BRD_STATE.spicyAutoCheck) {
-          clearInterval(window.BRD_STATE.spicyAutoCheck);
-          window.BRD_STATE.spicyAutoCheck = null;
-      }
+      // Auto-refresh: re-inject #releaseDate if Spicy Lyrics re-renders its DOM
+      if (window.BRD_STATE.spicyAutoCheck) clearInterval(window.BRD_STATE.spicyAutoCheck);
+      window.BRD_STATE.spicyAutoCheck = setInterval(() => {
+          if (!spicyPage?.querySelector('#releaseDate')) {
+              displayReleaseDate();
+          }
+      }, 3000);
 
 
       if (localStorage.getItem('hideVideoBtn') === 'true') {
