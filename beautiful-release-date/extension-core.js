@@ -11,7 +11,7 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.67';
+  let BRD_VERSION = '1.11.68';
   let BRD_CHANGELOG_LINES = [
     "Added Spotify Search heuristic to find the true original release date of tracks, bypassing the 'Remastered' dates."
   ];
@@ -1040,8 +1040,8 @@
       log('displayReleaseDate(): Got track details', { releaseDate, popularity, explicit });
       const lsPosition = localStorage.getItem('position');
       const spicyPage = document.querySelector('#SpicyLyricsPage');
-      const spicyFullscreen = !!spicyPage?.classList.contains('Fullscreen');
-      
+      const spicyLyricsActive = !!spicyPage && (!!spicyPage.classList.contains('Fullscreen') || !!spicyPage.classList.contains('CardMode'));
+
       const trackUri = Spicetify.Player.data?.item?.uri;
       const trackId = trackUri?.includes(':track:') ? trackUri.split(':')[2] : null;
 
@@ -1053,7 +1053,7 @@
       root.id = 'releaseDate';
 
       let target;
-      if (spicyFullscreen && localStorage.getItem('spicyLyricsFullscreen') !== 'false') {
+      if (spicyLyricsActive && localStorage.getItem('spicyLyricsFullscreen') !== 'false') {
           // Inject into Spicy Lyrics' own span so it uses Spicy Lyrics' native styling
           const tryTargets = [
               spicyPage?.querySelector('.Metadata .Artists span'),
@@ -1084,7 +1084,7 @@
           if (target) target.appendChild(root);
       }
       
-      if (!target && !spicyFullscreen) {
+      if (!target && !spicyLyricsActive) {
           Spicetify.showNotification("BRD Error: Could not find target container!");
       }
 

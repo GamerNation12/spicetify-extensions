@@ -1,8 +1,14 @@
 {
-  "version": "1.11.67",
+  "version": "1.11.68",
   "changelogs": {
+    "1.11.68": [
+      "Added Spicy Lyrics NPV/popout lyrics support: release date now also injects when Spicy Lyrics page is in CardMode (NPV popout card) - not just fullscreen page mode."
+    ],
     "1.11.67": [
       "Fixed: release date not coming back after closing Spicy Lyrics fullscreen OR switching tracks. Auto-check now runs always (not just in fullscreen): re-injects #releaseDate if it's missing from the DOM, so the date never disappears when leaving fullscreen or changing tracks."
+    ],
+    "1.11.66": [
+      "Fixed: release date not coming back after Spicy Lyrics re-renders its DOM while in fullscreen (track change while already fullscreen). Added 3-second auto-check that re-injects #releaseDate if it's missing, so the date never disappears when switching tracks in fullscreen."
     ],
     "1.11.65": [
       "Fixed: bullet separator dot is now shown again when release date is injected into Spicy Lyrics fullscreen spans (built into lyrics UI)."
@@ -54,6 +60,6 @@
     ]
   },
   "changelog": [
-    "Reverted to v9f658f7 stable base: fullscreen release date injects into Spicy Lyrics' own .Metadata .Artists span / .SongName span (built into lyrics UI). Added slide-in animation (brdSlideIn) so the date smoothly appears instead of popping in instantly. No CSS layout overrides."
+    "Added Spicy Lyrics NPV/popout lyrics support: release date now also injects when Spicy Lyrics page is in CardMode (NPV popout card) - not just fullscreen page mode."
   ]
 }
