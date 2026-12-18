@@ -1,6 +1,9 @@
 {
-  "version": "1.11.69",
+  "version": "1.11.70",
   "changelogs": {
+    "1.11.70": [
+      "Fixed: release date injects but stays invisible after Spotify widget DOM update. Added data-testid (context-item-info-title/subtitles) equivalents to the releaseDateCSS layout overrides so the appended date is no longer clipped by the new grid byline, plus debug logging (findRDTarget) to show which selector resolved."
+    ],
     "1.11.69": [
       "Fixed: Spotify now-playing widget DOM update broke the non-fullscreen release date. Injection target now falls back through data-testid (context-item-info-title/subtitles), class names, and the now-playing widget root (own row) so the date shows again after Spotify updates."
     ],
@@ -63,6 +66,6 @@
     ]
   },
   "changelog": [
-    "Fixed: Spotify now-playing widget DOM update broke the non-fullscreen release date. Injection target now falls back through data-testid (context-item-info-title/subtitles), class names, and the now-playing widget root (own row) so the date shows again after Spotify updates."
+    "Fixed: release date injects but stays invisible after Spotify widget DOM update. Added data-testid (context-item-info-title/subtitles) equivalents to the releaseDateCSS layout overrides so the appended date is no longer clipped by the new grid byline, plus debug logging (findRDTarget) to show which selector resolved."
   ]
 }

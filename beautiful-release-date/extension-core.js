@@ -506,9 +506,9 @@
 
       body.brd-hide-video .main-nowPlayingWidget-nowPlaying [aria-label*="video" i], 
       body.brd-hide-video .main-nowPlayingWidget-nowPlaying [aria-label*="Video" i] { display: none !important; }
-      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate), .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate) { min-width: 0 !important; overflow: hidden !important; display: flex !important; align-items: center !important; flex-wrap: nowrap !important; position: relative !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; direction: ltr !important; }
-      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate) *, .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate) * { &::before, &::after, &::marker { content: none !important; display: none !important; width: 0 !important; height: 0 !important; } }
-      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate) > *:not(#releaseDate), .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate) > *:not(#releaseDate) { min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; flex: 0 1 auto !important; padding-right: 4px !important; }
+      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate), .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate), [data-testid="context-item-info-artists"]:has(#releaseDate), [data-testid="context-item-info-title"]:has(#releaseDate), [data-testid="context-item-info-subtitles"]:has(#releaseDate) { min-width: 0 !important; overflow: hidden !important; display: flex !important; align-items: center !important; flex-wrap: nowrap !important; position: relative !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; direction: ltr !important; }
+      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate) *, .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate) *, [data-testid="context-item-info-artists"]:has(#releaseDate) *, [data-testid="context-item-info-title"]:has(#releaseDate) *, [data-testid="context-item-info-subtitles"]:has(#releaseDate) * { &::before, &::after, &::marker { content: none !important; display: none !important; width: 0 !important; height: 0 !important; } }
+      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate) > *:not(#releaseDate), .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate) > *:not(#releaseDate), [data-testid="context-item-info-artists"]:has(#releaseDate) > *:not(#releaseDate), [data-testid="context-item-info-title"]:has(#releaseDate) > *:not(#releaseDate), [data-testid="context-item-info-subtitles"]:has(#releaseDate) > *:not(#releaseDate) { min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; flex: 0 1 auto !important; padding-right: 4px !important; }
     `;
     return style;
   }
@@ -1035,26 +1035,35 @@
   // Returns { el, mode } where mode is 'inline' (append into track/artist info),
   // 'row' (append as its own row inside the now-playing widget), or 'pill' (body).
   function findRDTarget(lsPosition) {
+    let result = null;
     // 1. User's saved position selector (scoped to now-playing widget)
     if (lsPosition && lsPosition !== 'top-header-pill') {
       const el = document.querySelector(lsPosition);
-      if (el) return { el, mode: 'inline' };
+      if (el) result = { el, mode: 'inline', selector: lsPosition };
     }
     // 2. Current Spotify DOM: data-testid based track title / artist subtitle
-    for (const sel of ['[data-testid="context-item-info-title"]', '[data-testid="context-item-info-subtitles"]']) {
-      const el = document.querySelector(sel);
-      if (el) return { el, mode: 'inline' };
+    if (!result) {
+      for (const sel of ['[data-testid="context-item-info-title"]', '[data-testid="context-item-info-subtitles"]']) {
+        const el = document.querySelector(sel);
+        if (el) { result = { el, mode: 'inline', selector: sel }; break; }
+      }
     }
     // 3. Broad class fallbacks (may still exist on some Spotify builds)
-    for (const sel of ['.main-trackInfo-name', '.main-trackInfo-artists']) {
-      const el = document.querySelector(sel);
-      if (el) return { el, mode: 'inline' };
+    if (!result) {
+      for (const sel of ['.main-trackInfo-name', '.main-trackInfo-artists']) {
+        const el = document.querySelector(sel);
+        if (el) { result = { el, mode: 'inline', selector: sel }; break; }
+      }
     }
     // 4. Now-playing widget root -> release date becomes its own row beneath the byline
-    const widget = document.querySelector('[data-testid="now-playing-widget"], .main-nowPlayingWidget-nowPlaying');
-    if (widget) return { el: widget, mode: 'row' };
+    if (!result) {
+      const widget = document.querySelector('[data-testid="now-playing-widget"], .main-nowPlayingWidget-nowPlaying');
+      if (widget) result = { el: widget, mode: 'row', selector: '[data-testid="now-playing-widget"] / .main-nowPlayingWidget-nowPlaying' };
+    }
     // 5. Last resort: floating pill on body
-    return { el: document.body, mode: 'pill' };
+    if (!result) result = { el: document.body, mode: 'pill', selector: 'body' };
+    log('findRDTarget(): resolved', result.selector, '-> mode:', result.mode);
+    return result;
   }
 
   async function displayReleaseDate() {
