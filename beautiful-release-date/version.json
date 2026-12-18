@@ -1,6 +1,9 @@
 {
-  "version": "1.11.68",
+  "version": "1.11.69",
   "changelogs": {
+    "1.11.69": [
+      "Fixed: Spotify now-playing widget DOM update broke the non-fullscreen release date. Injection target now falls back through data-testid (context-item-info-title/subtitles), class names, and the now-playing widget root (own row) so the date shows again after Spotify updates."
+    ],
     "1.11.68": [
       "Added Spicy Lyrics NPV/popout lyrics support: release date now also injects when Spicy Lyrics page is in CardMode (NPV popout card) - not just fullscreen page mode."
     ],
@@ -60,6 +63,6 @@
     ]
   },
   "changelog": [
-    "Added Spicy Lyrics NPV/popout lyrics support: release date now also injects when Spicy Lyrics page is in CardMode (NPV popout card) - not just fullscreen page mode."
+    "Fixed: Spotify now-playing widget DOM update broke the non-fullscreen release date. Injection target now falls back through data-testid (context-item-info-title/subtitles), class names, and the now-playing widget root (own row) so the date shows again after Spotify updates."
   ]
 }

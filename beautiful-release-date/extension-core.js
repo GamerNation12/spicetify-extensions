@@ -480,6 +480,7 @@
 
       .brd-anniv { color: #1ed760 !important; font-weight: 600; }
       #releaseDate { display: inline-flex !important; align-items: center; white-space: nowrap !important; font-size: var(--brd-font-size, 0.75rem) !important; font-weight: var(--brd-font-weight, 400) !important; letter-spacing: 0.01em; margin-left: 2px; flex-shrink: 0; color: var(--spice-subtext, #a7a7a7); cursor: default; }
+      #releaseDate.brd-widget-row { display: block !important; width: 100% !important; margin-top: 6px !important; }
       #releaseDate .brd-sep { margin: 0 6px; font-weight: 900; opacity: 0.5; font-size: 0.9em; transform: translateY(-0.5px); }
       #releaseDate a { color: var(--brd-text-color, inherit) !important; text-decoration: none; position: relative; transition: color 0.15s ease; cursor: pointer; border-radius: 4px; }
       #releaseDate a:hover { color: var(--spice-text, #fff); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
@@ -1029,6 +1030,33 @@
       container.appendChild(el);
   }
 
+  // Resolve the non-fullscreen release date target with fallbacks for Spotify's
+  // changing now-playing widget DOM (class names / data-testid shift between versions).
+  // Returns { el, mode } where mode is 'inline' (append into track/artist info),
+  // 'row' (append as its own row inside the now-playing widget), or 'pill' (body).
+  function findRDTarget(lsPosition) {
+    // 1. User's saved position selector (scoped to now-playing widget)
+    if (lsPosition && lsPosition !== 'top-header-pill') {
+      const el = document.querySelector(lsPosition);
+      if (el) return { el, mode: 'inline' };
+    }
+    // 2. Current Spotify DOM: data-testid based track title / artist subtitle
+    for (const sel of ['[data-testid="context-item-info-title"]', '[data-testid="context-item-info-subtitles"]']) {
+      const el = document.querySelector(sel);
+      if (el) return { el, mode: 'inline' };
+    }
+    // 3. Broad class fallbacks (may still exist on some Spotify builds)
+    for (const sel of ['.main-trackInfo-name', '.main-trackInfo-artists']) {
+      const el = document.querySelector(sel);
+      if (el) return { el, mode: 'inline' };
+    }
+    // 4. Now-playing widget root -> release date becomes its own row beneath the byline
+    const widget = document.querySelector('[data-testid="now-playing-widget"], .main-nowPlayingWidget-nowPlaying');
+    if (widget) return { el: widget, mode: 'row' };
+    // 5. Last resort: floating pill on body
+    return { el: document.body, mode: 'pill' };
+  }
+
   async function displayReleaseDate() {
     log('displayReleaseDate() triggered');
     applyCSSVariables();
@@ -1080,8 +1108,17 @@
           root.classList.add('brd-pill');
           if (target) target.appendChild(root);
       } else {
-          target = document.querySelector(lsPosition);
-          if (target) target.appendChild(root);
+          const resolved = findRDTarget(lsPosition);
+          target = resolved.el;
+          if (resolved.mode === 'row') {
+              root.classList.add('brd-widget-row');
+              if (target) target.appendChild(root);
+          } else if (resolved.mode === 'pill') {
+              root.classList.add('brd-pill');
+              if (target) target.appendChild(root);
+          } else {
+              if (target) target.appendChild(root);
+          }
       }
       
       if (!target && !spicyLyricsActive) {
