@@ -1,6 +1,9 @@
 {
-  "version": "1.11.70",
+  "version": "1.11.71",
   "changelogs": {
+    "1.11.71": [
+      "Fixed: release date only appeared after skipping to the next song. The auto-check interval now runs every 1 second and checks globally for #releaseDate (not just inside Spicy Lyrics), so it retries injection once Spotify renders the now-playing widget. No longer forces a body pill when the user did not choose the pill position."
+    ],
     "1.11.70": [
       "Fixed: release date injects but stays invisible after Spotify widget DOM update. Added data-testid (context-item-info-title/subtitles) equivalents to the releaseDateCSS layout overrides so the appended date is no longer clipped by the new grid byline, plus debug logging (findRDTarget) to show which selector resolved."
     ],
@@ -66,6 +69,6 @@
     ]
   },
   "changelog": [
-    "Fixed: release date injects but stays invisible after Spotify widget DOM update. Added data-testid (context-item-info-title/subtitles) equivalents to the releaseDateCSS layout overrides so the appended date is no longer clipped by the new grid byline, plus debug logging (findRDTarget) to show which selector resolved."
+    "Fixed: release date only appeared after skipping to the next song. The auto-check interval now runs every 1 second and checks globally for #releaseDate (not just inside Spicy Lyrics), so it retries injection once Spotify renders the now-playing widget. No longer forces a body pill when the user did not choose the pill position."
   ]
 }

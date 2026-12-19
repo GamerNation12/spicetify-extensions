@@ -1123,24 +1123,22 @@
               root.classList.add('brd-widget-row');
               if (target) target.appendChild(root);
           } else if (resolved.mode === 'pill') {
-              root.classList.add('brd-pill');
-              if (target) target.appendChild(root);
+              // User didn't choose the pill position; don't force a body pill.
+              // Let the auto-check interval below retry once the widget DOM renders.
+              target = null;
           } else {
               if (target) target.appendChild(root);
           }
       }
-      
-      if (!target && !spicyLyricsActive) {
-          Spicetify.showNotification("BRD Error: Could not find target container!");
-      }
 
-      // Auto-refresh: re-inject #releaseDate if Spicy Lyrics re-renders its DOM
+      // Auto-refresh: re-inject #releaseDate if it's missing from the DOM
+      // (e.g. Spotify hasn't rendered the now-playing widget yet on song change).
       if (window.BRD_STATE.spicyAutoCheck) clearInterval(window.BRD_STATE.spicyAutoCheck);
       window.BRD_STATE.spicyAutoCheck = setInterval(() => {
-          if (!spicyPage?.querySelector('#releaseDate')) {
+          if (!document.querySelector('#releaseDate')) {
               displayReleaseDate();
           }
-      }, 3000);
+      }, 1000);
 
 
       if (localStorage.getItem('hideVideoBtn') === 'true') {
