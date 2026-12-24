@@ -1,6 +1,9 @@
 {
-  "version": "1.11.78",
+  "version": "1.11.79",
   "changelogs": {
+    "1.11.79": [
+      "Added a Christmas pill style with evergreen and cranberry colors. The drag grip now hides when the pill is idle."
+    ],
     "1.11.78": [
       "Reduced Spotify UI style recalculation by replacing broad :has() rules with a class on the active track-info element.",
       "Clear the settings update-check timer when rebuilding the menu or reloading the extension."
@@ -98,7 +101,6 @@
     ]
   },
   "changelog": [
-    "Reduced Spotify UI style recalculation by replacing broad :has() rules with a class on the active track-info element.",
-    "Clear the settings update-check timer when rebuilding the menu or reloading the extension."
+    "Added a Christmas pill style with evergreen and cranberry colors. The drag grip now hides when the pill is idle."
   ]
 }

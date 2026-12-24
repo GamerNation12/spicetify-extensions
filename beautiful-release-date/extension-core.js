@@ -50,9 +50,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.78';
+  let BRD_VERSION = '1.11.79';
   let BRD_CHANGELOG_LINES = [
-    "Reduced Spotify UI style recalculation by replacing broad :has() rules with a class on the active track-info element."
+    "Added a Christmas pill style with evergreen and cranberry colors. The drag grip now hides when the pill is idle."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -550,8 +550,10 @@
       #releaseDate.brd-pill.brd-pill-style-spotify { background: #191919; border-color: #303030; box-shadow: 0 6px 18px rgba(0,0,0,.38); backdrop-filter: none; }
       #releaseDate.brd-pill.brd-pill-style-light { background: rgba(245,247,250,.96); border-color: rgba(0,0,0,.12); color: #202124; box-shadow: 0 8px 24px rgba(0,0,0,.2); backdrop-filter: blur(12px); }
       #releaseDate.brd-pill.brd-pill-style-accent { background: linear-gradient(120deg, rgba(30,215,96,.22), rgba(45,115,220,.24)), rgba(20,23,28,.94); border-color: rgba(30,215,96,.4); box-shadow: 0 8px 24px rgba(30,215,96,.14); }
+      #releaseDate.brd-pill.brd-pill-style-christmas { background: linear-gradient(120deg, rgba(164,32,50,.85), rgba(20,83,55,.88)); border-color: rgba(209,255,222,.4); box-shadow: 0 8px 24px rgba(12,71,45,.32), inset 0 1px rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(14px); }
       #releaseDate.brd-pill:hover { border-color: rgba(255,255,255,0.32); box-shadow: 0 10px 28px rgba(0,0,0,0.42), inset 0 1px rgba(255,255,255,0.08); }
-      #releaseDate .brd-pill-grip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 20px; flex: 0 0 16px; border: 0; padding: 0; border-radius: 999px; background: transparent; color: currentColor; opacity: 0.45; cursor: grab; touch-action: none; }
+      #releaseDate .brd-pill-grip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 20px; flex: 0 0 16px; border: 0; padding: 0; border-radius: 999px; background: transparent; color: currentColor; opacity: 0; cursor: grab; touch-action: none; transition: opacity 140ms ease, background 140ms ease; }
+      #releaseDate.brd-pill:hover .brd-pill-grip, #releaseDate.brd-pill:focus-within .brd-pill-grip { opacity: 0.55; }
       #releaseDate .brd-pill-grip:hover { opacity: 0.9; background: rgba(255,255,255,0.08); }
       #releaseDate .brd-pill-grip:active { cursor: grabbing; }
       #releaseDate .brd-pill-grip svg { width: 12px; height: 12px; fill: currentColor; }
@@ -681,7 +683,8 @@
       { value: 'glass', text: 'Glass' },
       { value: 'spotify', text: 'Spotify Dark' },
       { value: 'light', text: 'Soft Light' },
-      { value: 'accent', text: 'Green Accent' }
+      { value: 'accent', text: 'Green Accent' },
+      { value: 'christmas', text: 'Christmas' }
     ];
     styleTab.appendChild(createCustomDropdown('menuTheme', 'Menu Theme', themeOpts, (newTheme) => {
         menu.className = `theme-${newTheme} brd-m3-animate`;
@@ -1097,7 +1100,7 @@
       if (lsPosition === 'top-header-pill') {
           el.classList.add('brd-pill');
           const previewStyle = localStorage.getItem('pillStyle') || 'glass';
-          if (['glass', 'spotify', 'light', 'accent'].includes(previewStyle)) el.classList.add(`brd-pill-style-${previewStyle}`);
+          if (['glass', 'spotify', 'light', 'accent', 'christmas'].includes(previewStyle)) el.classList.add(`brd-pill-style-${previewStyle}`);
           el.style.position = 'relative'; // Override fixed position so it stays in preview box
           el.style.inset = 'auto';
           // Keep the pill's background, border, and shadow intact
@@ -1200,7 +1203,7 @@
           target = document.body;
           root.classList.add('brd-pill');
           const storedPillStyle = localStorage.getItem('pillStyle') || 'glass';
-          const pillStyle = ['glass', 'spotify', 'light', 'accent'].includes(storedPillStyle) ? storedPillStyle : 'glass';
+          const pillStyle = ['glass', 'spotify', 'light', 'accent', 'christmas'].includes(storedPillStyle) ? storedPillStyle : 'glass';
           root.classList.add(`brd-pill-style-${pillStyle}`);
           if (localStorage.getItem('hidePillUntilHover') === 'true') root.classList.add('brd-pill-hide-idle');
           if (target) target.appendChild(root);
