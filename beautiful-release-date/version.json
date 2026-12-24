@@ -1,6 +1,9 @@
 {
-  "version": "1.11.79",
+  "version": "1.11.80",
   "changelogs": {
+    "1.11.80": [
+      "Expanded the Christmas theme across the settings menu, pill, inline date, and notifications. The drag grip stays hidden until hover or focus."
+    ],
     "1.11.79": [
       "Added a Christmas pill style with evergreen and cranberry colors. The drag grip now hides when the pill is idle."
     ],
@@ -101,6 +104,6 @@
     ]
   },
   "changelog": [
-    "Added a Christmas pill style with evergreen and cranberry colors. The drag grip now hides when the pill is idle."
+    "Expanded the Christmas theme across the settings menu, pill, inline date, and notifications. The drag grip stays hidden until hover or focus."
   ]
 }

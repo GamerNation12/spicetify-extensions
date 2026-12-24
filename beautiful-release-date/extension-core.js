@@ -50,9 +50,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.79';
+  let BRD_VERSION = '1.11.80';
   let BRD_CHANGELOG_LINES = [
-    "Added a Christmas pill style with evergreen and cranberry colors. The drag grip now hides when the pill is idle."
+    "Expanded the Christmas theme across the settings menu, pill, inline date, and notifications. The drag grip stays hidden until hover or focus."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -99,6 +99,7 @@
     { value: "aurora", text: "Aurora Gradients" },
     { value: "fluent", text: "Windows 11 Fluent" },
     { value: "oled", text: "Pure OLED Monochrome" },
+    { value: "christmas", text: "Christmas Holiday" },
   ];
 
   const separatorOpts = [
@@ -527,6 +528,30 @@
       #settingsMenu.theme-oled #brd-update-btn { background: #000 !important; color: #fff !important; border: 1px solid #fff !important; border-radius: 0 !important; font-weight: 400 !important; }
       #settingsMenu.theme-oled #brd-update-btn:hover { background: #fff !important; color: #000 !important; }
 
+      /* Christmas theme for the complete extension UI */
+      #settingsMenu.theme-christmas { background: linear-gradient(145deg, #173b2d, #18241f 58%, #4a2028); color: #fff7eb; border: 1px solid rgba(232,196,131,.42); border-radius: 20px; box-shadow: 0 12px 36px rgba(0,0,0,.5); }
+      #settingsMenu.theme-christmas .brd-close { background: rgba(255,255,255,.08); color: #fff7eb; }
+      #settingsMenu.theme-christmas .brd-close:hover { background: rgba(255,255,255,.18); }
+      #settingsMenu.theme-christmas .brd-select { background: rgba(13,30,23,.72); color: #fff7eb; border: 1px solid rgba(232,196,131,.3); }
+      #settingsMenu.theme-christmas .brd-select:hover, #settingsMenu.theme-christmas .brd-select.brd-open { border-color: #e8c483; }
+      #settingsMenu.theme-christmas .brd-options { background: #18382b; border: 1px solid rgba(232,196,131,.3); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+      #settingsMenu.theme-christmas .brd-option { color: #f5ead9; }
+      #settingsMenu.theme-christmas .brd-option:hover { background: rgba(255,255,255,.1); }
+      #settingsMenu.theme-christmas .brd-option.brd-selected { color: #fff; background: rgba(170,45,60,.52); }
+      #settingsMenu.theme-christmas .brd-tab-btn { color: #d5c5ad; }
+      #settingsMenu.theme-christmas .brd-tab-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+      #settingsMenu.theme-christmas .brd-tab-btn.brd-active { color: #fff; background: rgba(30,112,73,.68); }
+      #settingsMenu.theme-christmas .brd-slider { background: #4b3032; border: 1px solid rgba(255,255,255,.24); border-radius: 24px; }
+      #settingsMenu.theme-christmas .brd-slider:before { background: #f2dfc1; border-radius: 50%; }
+      #settingsMenu.theme-christmas .brd-switch input:checked + .brd-slider { background: #258052; border-color: #79d5a4; }
+      #settingsMenu.theme-christmas #brd-update-btn { color: #fff !important; background: #a52b3c !important; border: 1px solid rgba(255,255,255,.22) !important; }
+      body.brd-theme-christmas #releaseDate:not(.brd-pill) { color: #e2c79e; }
+      body.brd-theme-christmas #releaseDate .brd-badge, body.brd-theme-christmas #releaseDate .brd-explicit { background: rgba(147,37,52,.55); color: #fff7eb; }
+      body.brd-theme-christmas #releaseDate .brd-refresh { color: #8bd6a6; }
+      body.brd-theme-christmas #releaseDate.brd-pill { background: linear-gradient(120deg, rgba(164,32,50,.9), rgba(20,83,55,.94)) !important; border-color: rgba(232,196,131,.52) !important; color: #fff !important; }
+      body.brd-theme-christmas #brd-toast-host .brd-toast { background: linear-gradient(120deg, rgba(48,27,31,.98), rgba(20,52,38,.98)); border-color: rgba(232,196,131,.36); }
+      body.brd-theme-christmas #brd-toast-host .brd-toast-icon { background: rgba(30,112,73,.42); color: #a3e7ba; }
+
       .brd-anniv { color: #1ed760 !important; font-weight: 600; }
       #releaseDate { display: inline-flex !important; align-items: center; white-space: nowrap !important; font-size: var(--brd-font-size, 0.75rem) !important; font-weight: var(--brd-font-weight, 400) !important; letter-spacing: 0.01em; margin-left: 2px; flex-shrink: 0; color: var(--spice-subtext, #a7a7a7); cursor: default; }
       #releaseDate.brd-widget-row { display: block !important; width: 100% !important; margin-top: 6px !important; }
@@ -582,7 +607,9 @@
     
     const menu = document.createElement('div');
     menu.id = 'settingsMenu';
-    menu.className = `theme-${localStorage.getItem('menuTheme') || 'm3'}`;
+    const activeTheme = localStorage.getItem('menuTheme') || 'm3';
+    menu.className = `theme-${activeTheme}`;
+    document.body.classList.toggle('brd-theme-christmas', activeTheme === 'christmas');
 
     const header = document.createElement('div');
     header.className = 'brd-header';
@@ -688,6 +715,7 @@
     ];
     styleTab.appendChild(createCustomDropdown('menuTheme', 'Menu Theme', themeOpts, (newTheme) => {
         menu.className = `theme-${newTheme} brd-m3-animate`;
+        document.body.classList.toggle('brd-theme-christmas', newTheme === 'christmas');
     }));
     styleTab.appendChild(createCustomDropdown('textColor', 'Text Color', colorOpts));
     styleTab.appendChild(createCustomDropdown('fontSize', 'Font Size', sizeOpts));
