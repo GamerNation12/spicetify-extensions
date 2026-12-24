@@ -1,6 +1,9 @@
 {
-  "version": "1.11.81",
+  "version": "1.11.82",
   "changelogs": {
+    "1.11.82": [
+      "Fixed toggle thumb sizing and replaced hairline outlines across extension controls and surfaces with clearer two-pixel edges."
+    ],
     "1.11.81": [
       "Improved the PC settings layout with a wider two-column panel and dropdowns that open upward near the bottom of the screen."
     ],

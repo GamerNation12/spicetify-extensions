@@ -50,9 +50,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.81';
+  let BRD_VERSION = '1.11.82';
   let BRD_CHANGELOG_LINES = [
-    "Improved the PC settings layout with a wider two-column panel and dropdowns that open upward near the bottom of the screen."
+    "Fixed toggle thumb sizing and replaced hairline outlines across extension controls and surfaces with clearer two-pixel edges."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -368,7 +368,7 @@
       #brd-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; opacity: 0; transition: opacity 0.25s linear; backdrop-filter: blur(4px); }
       #brd-backdrop.brd-m3-animate { opacity: 1; }
       #brd-toast-host { position: fixed; top: 20px; right: 20px; z-index: 11000; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
-      #brd-toast-host .brd-toast { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 15px 17px; border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; background: rgba(20,22,26,0.98); color: #fff; box-shadow: 0 14px 38px rgba(0,0,0,0.52); backdrop-filter: blur(18px); font: 600 14px/1.5 var(--font-family, sans-serif); pointer-events: auto; animation: brdToastIn 180ms cubic-bezier(.2,.8,.2,1) both; }
+      #brd-toast-host .brd-toast { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 15px 17px; border: 2px solid rgba(255,255,255,0.2); border-radius: 14px; background: rgba(20,22,26,0.98); color: #fff; box-shadow: 0 14px 38px rgba(0,0,0,0.52); backdrop-filter: blur(18px); font: 600 14px/1.5 var(--font-family, sans-serif); pointer-events: auto; animation: brdToastIn 180ms cubic-bezier(.2,.8,.2,1) both; }
       #brd-toast-host .brd-toast-icon { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(30,215,96,0.15); color: #1ed760; font-weight: 800; }
       #brd-toast-host .brd-toast-error .brd-toast-icon { color: #ff7676; background: rgba(255,90,90,0.15); }
       #brd-toast-host .brd-toast-message { flex: 1 1 auto; min-width: 0; color: #fff; overflow-wrap: anywhere; }
@@ -402,7 +402,7 @@
       .brd-slider:before { position: absolute; content: ""; transition: .25s cubic-bezier(0.2, 0, 0, 1); }
       
       /* Tabs */
-      .brd-tabs-header { display: flex; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+      .brd-tabs-header { display: flex; gap: 8px; margin-bottom: 12px; border-bottom: 2px solid rgba(255,255,255,0.16); padding-bottom: 8px; }
       .brd-tab-btn { display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: none; font-weight: 600; font-size: 0.85rem; padding: 6px 12px; cursor: pointer; border-radius: 8px; transition: 0.2s; flex: 1; text-align: center; }
       .brd-tab-content { display: none; flex-direction: column; animation: brdFadeIn 0.3s cubic-bezier(0.2, 0, 0, 1); }
       .brd-tab-content.brd-active { display: flex; }
@@ -414,10 +414,10 @@
       #settingsMenu.theme-m3 { background: #1c1b1f; color: #e6e1e5; border-radius: 28px; box-shadow: 0px 8px 24px rgba(0,0,0,0.4); border: none; }
       #settingsMenu.theme-m3 .brd-close { background: rgba(255,255,255,0.05); color: #e6e1e5; }
       #settingsMenu.theme-m3 .brd-close:hover { background: rgba(255,255,255,0.15); }
-      #settingsMenu.theme-m3 .brd-select { background: #49454f; color: #e6e1e5; border: 1px solid #938f99; }
+      #settingsMenu.theme-m3 .brd-select { background: #49454f; color: #e6e1e5; border: 2px solid #938f99; }
       #settingsMenu.theme-m3 .brd-select:hover { border-color: #e6e1e5; background: #605d66; }
       #settingsMenu.theme-m3 .brd-select.brd-open { border-color: #1ed760; background: #323035; }
-      #settingsMenu.theme-m3 .brd-options { background: #323035; box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1); }
+      #settingsMenu.theme-m3 .brd-options { background: #323035; border: 2px solid rgba(255,255,255,0.14); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
       #settingsMenu.theme-m3 .brd-option { color: #c8c5ca; }
       #settingsMenu.theme-m3 .brd-option:hover { background: rgba(255,255,255,0.08); color: #e6e1e5; }
       #settingsMenu.theme-m3 .brd-option.brd-selected { background: rgba(30,215,96,0.2); color: #1ed760; }
@@ -435,7 +435,7 @@
       #settingsMenu.theme-spotify { background: #242424; color: #ffffff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); font-family: 'CircularSp', 'CircularSp-Arab', 'CircularSp-Hebr', 'CircularSp-Cyrl', 'CircularSp-Grek', 'CircularSp-Deva', var(--fallback-fonts, sans-serif); }
       #settingsMenu.theme-spotify .brd-close { background: transparent; color: #b3b3b3; }
       #settingsMenu.theme-spotify .brd-close:hover { background: #333; color: #fff; }
-      #settingsMenu.theme-spotify .brd-select { background: #242424; color: #fff; border: 1px solid #555; border-radius: 4px; font-weight: 400; }
+      #settingsMenu.theme-spotify .brd-select { background: #242424; color: #fff; border: 2px solid #555; border-radius: 4px; font-weight: 400; }
       #settingsMenu.theme-spotify .brd-select:hover { border-color: #888; background: #2a2a2a; }
       #settingsMenu.theme-spotify .brd-select.brd-open { border-color: #fff; background: #333; }
       #settingsMenu.theme-spotify .brd-options { background: #282828; box-shadow: 0 4px 12px rgba(0,0,0,0.5); border-radius: 4px; }
@@ -460,20 +460,20 @@
       #settingsMenu.theme-aurora { 
         background: linear-gradient(135deg, #1f005c, #5b0060, #870160, #ac255e, #ca485c, #e16b5c, #f39060, #ffb56b);
         background-size: 300% 300%; animation: auroraShift 12s ease infinite;
-        color: #fff; border-radius: 24px; box-shadow: 0 12px 40px rgba(172,37,94,0.4); border: 1px solid rgba(255,255,255,0.2); 
+        color: #fff; border-radius: 24px; box-shadow: 0 12px 40px rgba(172,37,94,0.4); border: 2px solid rgba(255,255,255,0.2);
       }
       @keyframes auroraShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
       #settingsMenu.theme-aurora .brd-close { background: rgba(255,255,255,0.1); color: #fff; }
       #settingsMenu.theme-aurora .brd-close:hover { background: rgba(255,255,255,0.3); }
-      #settingsMenu.theme-aurora .brd-select { background: rgba(0,0,0,0.3); color: #fff; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); }
+      #settingsMenu.theme-aurora .brd-select { background: rgba(0,0,0,0.3); color: #fff; border: 2px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); }
       #settingsMenu.theme-aurora .brd-select:hover { background: rgba(0,0,0,0.5); }
       #settingsMenu.theme-aurora .brd-select.brd-open { border-color: #fff; }
-      #settingsMenu.theme-aurora .brd-options { background: rgba(30,0,60,0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.2); }
+      #settingsMenu.theme-aurora .brd-options { background: rgba(30,0,60,0.8); backdrop-filter: blur(20px); border: 2px solid rgba(255,255,255,0.2); }
       #settingsMenu.theme-aurora .brd-option { color: rgba(255,255,255,0.8); }
       #settingsMenu.theme-aurora .brd-option:hover { background: rgba(255,255,255,0.15); color: #fff; }
       #settingsMenu.theme-aurora .brd-option.brd-selected { background: rgba(255,255,255,0.3); color: #fff; font-weight: bold; }
       #settingsMenu.theme-aurora .brd-switch { width: 50px; height: 28px; }
-      #settingsMenu.theme-aurora .brd-slider { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; }
+      #settingsMenu.theme-aurora .brd-slider { background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.3); border-radius: 30px; }
       #settingsMenu.theme-aurora .brd-slider:before { height: 20px; width: 20px; left: 3px; top: 3px; background: rgba(255,255,255,0.6); border-radius: 50%; }
       #settingsMenu.theme-aurora .brd-switch input:checked + .brd-slider { background: rgba(255,255,255,0.4); border-color: #fff; }
       #settingsMenu.theme-aurora .brd-switch input:checked + .brd-slider:before { transform: translateX(22px); background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.8); }
@@ -484,19 +484,19 @@
       /* ========================================================
          THEME 4: WINDOWS 11 FLUENT (Acrylic blur & glass)
          ======================================================== */
-      #settingsMenu.theme-fluent { background: rgba(30, 30, 30, 0.6); backdrop-filter: blur(40px) saturate(150%); color: #fff; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+      #settingsMenu.theme-fluent { background: rgba(30, 30, 30, 0.6); backdrop-filter: blur(40px) saturate(150%); color: #fff; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); border: 2px solid rgba(255,255,255,0.1); }
       #settingsMenu.theme-fluent .brd-close { background: transparent; color: #fff; border-radius: 6px; }
       #settingsMenu.theme-fluent .brd-close:hover { background: rgba(255,255,255,0.1); }
-      #settingsMenu.theme-fluent .brd-select { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); border-bottom: 2px solid rgba(255,255,255,0.2); border-radius: 6px; }
+      #settingsMenu.theme-fluent .brd-select { background: rgba(255,255,255,0.05); color: #fff; border: 2px solid rgba(255,255,255,0.1); border-bottom: 2px solid rgba(255,255,255,0.2); border-radius: 6px; }
       #settingsMenu.theme-fluent .brd-select:hover { background: rgba(255,255,255,0.08); border-bottom-color: rgba(255,255,255,0.4); }
       #settingsMenu.theme-fluent .brd-select.brd-open { border-bottom-color: #60cdff; background: rgba(255,255,255,0.1); }
-      #settingsMenu.theme-fluent .brd-options { background: rgba(40,40,40,0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; }
+      #settingsMenu.theme-fluent .brd-options { background: rgba(40,40,40,0.95); backdrop-filter: blur(20px); border: 2px solid rgba(255,255,255,0.1); border-radius: 8px; }
       #settingsMenu.theme-fluent .brd-option { color: #eee; border-radius: 4px; }
       #settingsMenu.theme-fluent .brd-option:hover { background: rgba(255,255,255,0.06); }
       #settingsMenu.theme-fluent .brd-option.brd-selected { background: rgba(96,205,255,0.1); color: #60cdff; position: relative; }
       #settingsMenu.theme-fluent .brd-option.brd-selected::before { content: ""; position: absolute; left: 2px; top: 20%; bottom: 20%; width: 3px; background: #60cdff; border-radius: 2px; }
       #settingsMenu.theme-fluent .brd-switch { width: 44px; height: 22px; }
-      #settingsMenu.theme-fluent .brd-slider { background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: 11px; }
+      #settingsMenu.theme-fluent .brd-slider { background-color: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); border-radius: 11px; }
       #settingsMenu.theme-fluent .brd-slider:before { height: 14px; width: 14px; left: 3px; top: 3px; background-color: #ccc; border-radius: 50%; }
       #settingsMenu.theme-fluent .brd-switch input:checked + .brd-slider { background-color: #60cdff; border-color: #60cdff; }
       #settingsMenu.theme-fluent .brd-switch input:checked + .brd-slider:before { transform: translateX(22px); background-color: #000; }
@@ -508,50 +508,68 @@
       /* ========================================================
          THEME 5: PURE OLED (Pitch black, white lines)
          ======================================================== */
-      #settingsMenu.theme-oled { background: #000000; color: #ffffff; border-radius: 0; box-shadow: none; border: 1px solid #333; }
-      #settingsMenu.theme-oled .brd-close { background: #000; border: 1px solid #333; color: #fff; border-radius: 0; }
+      #settingsMenu.theme-oled { background: #000000; color: #ffffff; border-radius: 0; box-shadow: none; border: 2px solid #555; }
+      #settingsMenu.theme-oled .brd-close { background: #000; border: 2px solid #555; color: #fff; border-radius: 0; }
       #settingsMenu.theme-oled .brd-close:hover { background: #fff; color: #000; }
-      #settingsMenu.theme-oled .brd-select { background: #000; color: #fff; border: 1px solid #555; border-radius: 0; }
+      #settingsMenu.theme-oled .brd-select { background: #000; color: #fff; border: 2px solid #555; border-radius: 0; }
       #settingsMenu.theme-oled .brd-select:hover { border-color: #fff; }
       #settingsMenu.theme-oled .brd-select.brd-open { border-color: #fff; background: #111; }
-      #settingsMenu.theme-oled .brd-options { background: #000; border: 1px solid #555; border-radius: 0; box-shadow: none; }
+      #settingsMenu.theme-oled .brd-options { background: #000; border: 2px solid #555; border-radius: 0; box-shadow: none; }
       #settingsMenu.theme-oled .brd-option { color: #aaa; border-radius: 0; }
       #settingsMenu.theme-oled .brd-option:hover { background: #111; color: #fff; }
       #settingsMenu.theme-oled .brd-option.brd-selected { background: #fff; color: #000; }
       #settingsMenu.theme-oled .brd-switch { width: 40px; height: 20px; }
-      #settingsMenu.theme-oled .brd-slider { background-color: #000; border: 1px solid #555; border-radius: 0; }
+      #settingsMenu.theme-oled .brd-slider { background-color: #000; border: 2px solid #555; border-radius: 0; }
       #settingsMenu.theme-oled .brd-slider:before { height: 12px; width: 18px; left: 2px; top: 3px; background-color: #555; border-radius: 0; }
       #settingsMenu.theme-oled .brd-switch input:checked + .brd-slider { border-color: #fff; }
       #settingsMenu.theme-oled .brd-switch input:checked + .brd-slider:before { transform: translateX(16px); background-color: #fff; }
       #settingsMenu.theme-oled .brd-tab-btn { color: #555; border-radius: 0; }
       #settingsMenu.theme-oled .brd-tab-btn:hover { color: #fff; }
       #settingsMenu.theme-oled .brd-tab-btn.brd-active { background: #fff; color: #000; }
-      #settingsMenu.theme-oled #brd-update-btn { background: #000 !important; color: #fff !important; border: 1px solid #fff !important; border-radius: 0 !important; font-weight: 400 !important; }
+      #settingsMenu.theme-oled #brd-update-btn { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; border-radius: 0 !important; font-weight: 400 !important; }
       #settingsMenu.theme-oled #brd-update-btn:hover { background: #fff !important; color: #000 !important; }
 
       /* Christmas theme for the complete extension UI */
-      #settingsMenu.theme-christmas { background: linear-gradient(145deg, #173b2d, #18241f 58%, #4a2028); color: #fff7eb; border: 1px solid rgba(232,196,131,.42); border-radius: 20px; box-shadow: 0 12px 36px rgba(0,0,0,.5); }
+      #settingsMenu.theme-christmas { background: linear-gradient(145deg, #173b2d, #18241f 58%, #4a2028); color: #fff7eb; border: 2px solid rgba(232,196,131,.5); border-radius: 20px; box-shadow: 0 12px 36px rgba(0,0,0,.5); }
       #settingsMenu.theme-christmas .brd-close { background: rgba(255,255,255,.08); color: #fff7eb; }
       #settingsMenu.theme-christmas .brd-close:hover { background: rgba(255,255,255,.18); }
-      #settingsMenu.theme-christmas .brd-select { background: rgba(13,30,23,.72); color: #fff7eb; border: 1px solid rgba(232,196,131,.3); }
+      #settingsMenu.theme-christmas .brd-select { background: rgba(13,30,23,.72); color: #fff7eb; border: 2px solid rgba(232,196,131,.42); }
       #settingsMenu.theme-christmas .brd-select:hover, #settingsMenu.theme-christmas .brd-select.brd-open { border-color: #e8c483; }
-      #settingsMenu.theme-christmas .brd-options { background: #18382b; border: 1px solid rgba(232,196,131,.3); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+      #settingsMenu.theme-christmas .brd-options { background: #18382b; border: 2px solid rgba(232,196,131,.42); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
       #settingsMenu.theme-christmas .brd-option { color: #f5ead9; }
       #settingsMenu.theme-christmas .brd-option:hover { background: rgba(255,255,255,.1); }
       #settingsMenu.theme-christmas .brd-option.brd-selected { color: #fff; background: rgba(170,45,60,.52); }
       #settingsMenu.theme-christmas .brd-tab-btn { color: #d5c5ad; }
       #settingsMenu.theme-christmas .brd-tab-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
       #settingsMenu.theme-christmas .brd-tab-btn.brd-active { color: #fff; background: rgba(30,112,73,.68); }
-      #settingsMenu.theme-christmas .brd-slider { background: #4b3032; border: 1px solid rgba(255,255,255,.24); border-radius: 24px; }
+      #settingsMenu.theme-christmas .brd-slider { background: #4b3032; border: 2px solid rgba(255,255,255,.32); border-radius: 24px; }
       #settingsMenu.theme-christmas .brd-slider:before { background: #f2dfc1; border-radius: 50%; }
       #settingsMenu.theme-christmas .brd-switch input:checked + .brd-slider { background: #258052; border-color: #79d5a4; }
-      #settingsMenu.theme-christmas #brd-update-btn { color: #fff !important; background: #a52b3c !important; border: 1px solid rgba(255,255,255,.22) !important; }
+      #settingsMenu.theme-christmas .brd-switch { width: 50px; height: 30px; }
+      #settingsMenu.theme-christmas .brd-slider:before { width: 18px; height: 18px; left: 4px; top: 4px; transition: transform .2s cubic-bezier(.2,0,0,1); }
+      #settingsMenu.theme-christmas .brd-switch input:checked + .brd-slider:before { transform: translateX(20px); background: #fff; }
+      #settingsMenu.theme-christmas #brd-update-btn { color: #fff !important; background: #a52b3c !important; border: 2px solid rgba(255,255,255,.3) !important; }
       body.brd-theme-christmas #releaseDate:not(.brd-pill) { color: #e2c79e; }
       body.brd-theme-christmas #releaseDate .brd-badge, body.brd-theme-christmas #releaseDate .brd-explicit { background: rgba(147,37,52,.55); color: #fff7eb; }
       body.brd-theme-christmas #releaseDate .brd-refresh { color: #8bd6a6; }
       body.brd-theme-christmas #releaseDate.brd-pill { background: linear-gradient(120deg, rgba(164,32,50,.9), rgba(20,83,55,.94)) !important; border-color: rgba(232,196,131,.52) !important; color: #fff !important; }
       body.brd-theme-christmas #brd-toast-host .brd-toast { background: linear-gradient(120deg, rgba(48,27,31,.98), rgba(20,52,38,.98)); border-color: rgba(232,196,131,.36); }
       body.brd-theme-christmas #brd-toast-host .brd-toast-icon { background: rgba(30,112,73,.42); color: #a3e7ba; }
+
+      /* Keep controls easy to distinguish without relying on hairline strokes. */
+      #settingsMenu.theme-m3 { border: 2px solid rgba(255,255,255,.12); }
+      #settingsMenu.theme-spotify { border: 2px solid #3d3d3d; }
+      #settingsMenu.theme-aurora, #settingsMenu.theme-fluent, #settingsMenu.theme-oled, #settingsMenu.theme-christmas { border-width: 2px; }
+      #settingsMenu .brd-select, #settingsMenu .brd-options, #settingsMenu .brd-slider { border-width: 2px !important; }
+      #settingsMenu.theme-m3 .brd-select, #settingsMenu.theme-spotify .brd-select, #settingsMenu.theme-aurora .brd-select, #settingsMenu.theme-fluent .brd-select, #settingsMenu.theme-oled .brd-select, #settingsMenu.theme-christmas .brd-select,
+      #settingsMenu.theme-m3 .brd-options, #settingsMenu.theme-spotify .brd-options, #settingsMenu.theme-aurora .brd-options, #settingsMenu.theme-fluent .brd-options, #settingsMenu.theme-oled .brd-options, #settingsMenu.theme-christmas .brd-options,
+      #settingsMenu.theme-m3 .brd-slider, #settingsMenu.theme-spotify .brd-slider, #settingsMenu.theme-aurora .brd-slider, #settingsMenu.theme-fluent .brd-slider, #settingsMenu.theme-oled .brd-slider, #settingsMenu.theme-christmas .brd-slider { border-width: 2px !important; }
+      #settingsMenu.theme-m3 .brd-options { border: 2px solid rgba(255,255,255,.14); box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+      #settingsMenu.theme-spotify .brd-slider { border: 2px solid #777; }
+      #settingsMenu.theme-christmas #brd-update-btn { border-width: 2px !important; }
+      #settingsMenu .brd-tabs-header { border-bottom-width: 2px; }
+      #settingsMenu #brd-update-btn { border-width: 2px !important; }
+      #settingsMenu .brd-switch input:focus-visible + .brd-slider { outline: 3px solid rgba(255,255,255,.72); outline-offset: 3px; }
 
       .brd-anniv { color: #1ed760 !important; font-weight: 600; }
       #releaseDate { display: inline-flex !important; align-items: center; white-space: nowrap !important; font-size: var(--brd-font-size, 0.75rem) !important; font-weight: var(--brd-font-weight, 400) !important; letter-spacing: 0.01em; margin-left: 2px; flex-shrink: 0; color: var(--spice-subtext, #a7a7a7); cursor: default; }
@@ -560,7 +578,7 @@
       #releaseDate a { color: var(--brd-text-color, inherit) !important; text-decoration: none; position: relative; transition: color 0.15s ease; cursor: pointer; border-radius: 4px; }
       #releaseDate a:hover { color: var(--spice-text, #fff); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
       #releaseDate .brd-age { opacity: 0.7; margin-left: 5px; font-size: 0.9em; }
-      #releaseDate .brd-badge { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); color: var(--spice-text, #fff); padding: 1px 5px; border-radius: 3px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-left: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); }
+      #releaseDate .brd-badge { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.12); color: var(--spice-text, #fff); padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-left: 6px; }
       #releaseDate .brd-popularity { margin-left: 6px; display: inline-flex; align-items: center; font-size: 0.85em; font-weight: 600; opacity: 0.9; }
       #releaseDate .brd-explicit { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); color: var(--spice-text, #fff); padding: 1px 4px; border-radius: 2px; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; margin-left: 6px; }
       #releaseDate .brd-features { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; opacity: 0.8; font-size: 0.85em; }
@@ -568,7 +586,7 @@
       #releaseDate .brd-label { margin-left: 6px; font-size: 0.8em; opacity: 0.6; display: inline-flex; align-items: center; font-style: italic; }
       #releaseDate .brd-popularity svg, #releaseDate .brd-audio-features svg, #releaseDate .brd-label svg { margin-right: 4px; opacity: 0.9; }
       
-      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: linear-gradient(135deg, rgba(45,50,58,0.68), rgba(22,26,32,0.56)); border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 6px 12px 6px 8px; color: var(--spice-text, #fff); box-shadow: 0 10px 28px rgba(0,0,0,0.38), inset 0 1px rgba(255,255,255,0.12); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); pointer-events: auto; gap: 5px; }
+      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: linear-gradient(135deg, rgba(45,50,58,0.68), rgba(22,26,32,0.56)); border: 2px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 6px 12px 6px 8px; color: var(--spice-text, #fff); box-shadow: 0 10px 28px rgba(0,0,0,0.38), inset 0 1px rgba(255,255,255,0.12); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); pointer-events: auto; gap: 5px; }
       #releaseDate.brd-pill.brd-pill-style-glass { background: linear-gradient(135deg, rgba(48,54,63,0.64), rgba(23,27,33,0.5)); border-color: rgba(255,255,255,0.26); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); }
       #releaseDate.brd-pill.brd-pill-hide-idle { opacity: 0; transform: translateY(5px) scale(.98); transition: opacity 180ms ease, transform 180ms ease; }
       #releaseDate.brd-pill.brd-pill-hide-idle:hover, #releaseDate.brd-pill.brd-pill-hide-idle:focus-within { opacity: 1; transform: translateY(0) scale(1); }
@@ -637,7 +655,7 @@
     previewContainer.style.display = 'flex';
     previewContainer.style.alignItems = 'center';
     previewContainer.style.justifyContent = 'center';
-    previewContainer.style.border = '1px solid rgba(255,255,255,0.1)';
+    previewContainer.style.border = '2px solid rgba(255,255,255,0.14)';
     menu.appendChild(previewContainer);
     window.BRD_STATE.previewContainer = previewContainer;
 
@@ -815,7 +833,7 @@
     modal.style.backdropFilter = 'blur(25px)';
     modal.style.padding = '20px 22px';
     modal.style.borderRadius = '18px';
-    modal.style.boxShadow = '0 20px 50px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.08)';
+    modal.style.boxShadow = '0 20px 50px rgba(0,0,0,0.7), 0 0 0 2px rgba(255,255,255,0.12)';
     modal.style.color = 'var(--spice-text)';
     modal.style.width = 'min(90vw, 420px)';
     modal.style.fontSize = '0.9rem';

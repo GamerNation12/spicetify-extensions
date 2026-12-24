@@ -13,7 +13,7 @@
       }
       const toast = document.createElement('div');
       toast.className = `brd-toast brd-toast-${kind}`;
-      Object.assign(toast.style, { display: 'flex', alignItems: 'center', gap: '12px', minHeight: '62px', padding: '15px 17px', border: '1px solid rgba(255,255,255,.2)', borderRadius: '14px', background: 'rgba(20,22,26,.98)', color: '#fff', boxShadow: '0 14px 38px rgba(0,0,0,.52)', font: '600 14px/1.5 sans-serif', pointerEvents: 'auto' });
+      Object.assign(toast.style, { display: 'flex', alignItems: 'center', gap: '12px', minHeight: '62px', padding: '15px 17px', border: '2px solid rgba(255,255,255,.2)', borderRadius: '14px', background: 'rgba(20,22,26,.98)', color: '#fff', boxShadow: '0 14px 38px rgba(0,0,0,.52)', font: '600 14px/1.5 sans-serif', pointerEvents: 'auto' });
       const body = document.createElement('span');
       body.className = 'brd-toast-message';
       body.textContent = message;
