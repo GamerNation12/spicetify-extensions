@@ -50,9 +50,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.76';
+  let BRD_VERSION = '1.11.77';
   let BRD_CHANGELOG_LINES = [
-    "Made pill dragging follow pointer movement reliably, reapplied pill styles after settings rebuilds, and increased the Glass preset transparency."
+    "Reduced drag lag by disabling blur and transitions while moving the pill and caching its drag bounds."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -546,6 +546,7 @@
       #releaseDate.brd-pill.brd-pill-style-glass { background: linear-gradient(135deg, rgba(48,54,63,0.64), rgba(23,27,33,0.5)); border-color: rgba(255,255,255,0.26); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); }
       #releaseDate.brd-pill.brd-pill-hide-idle { opacity: 0; transform: translateY(5px) scale(.98); transition: opacity 180ms ease, transform 180ms ease; }
       #releaseDate.brd-pill.brd-pill-hide-idle:hover, #releaseDate.brd-pill.brd-pill-hide-idle:focus-within { opacity: 1; transform: translateY(0) scale(1); }
+      #releaseDate.brd-pill.brd-pill-dragging { transition: none !important; will-change: transform; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: 0 6px 16px rgba(0,0,0,0.32); }
       #releaseDate.brd-pill.brd-pill-style-spotify { background: #191919; border-color: #303030; box-shadow: 0 6px 18px rgba(0,0,0,.38); backdrop-filter: none; }
       #releaseDate.brd-pill.brd-pill-style-light { background: rgba(245,247,250,.96); border-color: rgba(0,0,0,.12); color: #202124; box-shadow: 0 8px 24px rgba(0,0,0,.2); backdrop-filter: blur(12px); }
       #releaseDate.brd-pill.brd-pill-style-accent { background: linear-gradient(120deg, rgba(30,215,96,.22), rgba(45,115,220,.24)), rgba(20,23,28,.94); border-color: rgba(30,215,96,.4); box-shadow: 0 8px 24px rgba(30,215,96,.14); }
@@ -1269,7 +1270,8 @@
       event.preventDefault();
       event.stopPropagation();
       const rect = pill.getBoundingClientRect();
-      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, x: rect.left, y: rect.top, moved: false, frame: 0 };
+      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, maxX: Math.max(0, innerWidth - rect.width), maxY: Math.max(0, innerHeight - rect.height), x: rect.left, y: rect.top, moved: false, frame: 0 };
+      pill.classList.add('brd-pill-dragging');
       window.addEventListener('pointermove', moveDrag, { passive: false });
       window.addEventListener('pointerup', finishDrag);
       window.addEventListener('pointercancel', finishDrag);
@@ -1280,8 +1282,8 @@
       if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
       if (!drag.moved) return;
       event.preventDefault();
-      drag.x = Math.max(0, Math.min(drag.left + dx, innerWidth - pill.offsetWidth));
-      drag.y = Math.max(0, Math.min(drag.top + dy, innerHeight - pill.offsetHeight));
+      drag.x = Math.max(0, Math.min(drag.left + dx, drag.maxX));
+      drag.y = Math.max(0, Math.min(drag.top + dy, drag.maxY));
       if (!drag.frame) drag.frame = requestAnimationFrame(() => {
         if (!drag) return;
         pill.style.transform = `translate3d(${drag.x - drag.left}px, ${drag.y - drag.top}px, 0)`;
@@ -1293,10 +1295,11 @@
       window.removeEventListener('pointermove', moveDrag);
       window.removeEventListener('pointerup', finishDrag);
       window.removeEventListener('pointercancel', finishDrag);
+      pill.classList.remove('brd-pill-dragging');
       if (drag.moved) {
         if (drag.frame) cancelAnimationFrame(drag.frame);
         pill.style.left = `${drag.x}px`; pill.style.top = `${drag.y}px`;
-        pill.style.right = 'auto'; pill.style.bottom = 'auto'; pill.style.transform = 'none';
+        pill.style.right = 'auto'; pill.style.bottom = 'auto'; pill.style.removeProperty('transform');
         try { localStorage.setItem(key, JSON.stringify({ x: drag.x, y: drag.y })); } catch (_) {}
       }
       drag = null;
