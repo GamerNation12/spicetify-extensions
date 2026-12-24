@@ -50,9 +50,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.74';
+  let BRD_VERSION = '1.11.76';
   let BRD_CHANGELOG_LINES = [
-    "Fixed pill recovery after settings changes, added hover hiding and selectable pill styles, and redesigned extension notifications as compact dismissible toasts."
+    "Made pill dragging follow pointer movement reliably, reapplied pill styles after settings rebuilds, and increased the Glass preset transparency."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -366,12 +366,12 @@
       #settingsMenu * { box-sizing: border-box; }
       #brd-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; opacity: 0; transition: opacity 0.25s linear; backdrop-filter: blur(4px); }
       #brd-backdrop.brd-m3-animate { opacity: 1; }
-      #brd-toast-host { position: fixed; top: 20px; right: 20px; z-index: 11000; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
-      #brd-toast-host .brd-toast { display: flex; align-items: center; gap: 11px; width: 100%; padding: 13px 14px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; background: rgba(27,29,33,0.96); color: #f7f7f7; box-shadow: 0 12px 34px rgba(0,0,0,0.38); backdrop-filter: blur(18px); font: 500 13px/1.4 var(--font-family, sans-serif); pointer-events: auto; animation: brdToastIn 180ms cubic-bezier(.2,.8,.2,1) both; }
+      #brd-toast-host { position: fixed; top: 20px; right: 20px; z-index: 11000; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
+      #brd-toast-host .brd-toast { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 15px 17px; border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; background: rgba(20,22,26,0.98); color: #fff; box-shadow: 0 14px 38px rgba(0,0,0,0.52); backdrop-filter: blur(18px); font: 600 14px/1.5 var(--font-family, sans-serif); pointer-events: auto; animation: brdToastIn 180ms cubic-bezier(.2,.8,.2,1) both; }
       #brd-toast-host .brd-toast-icon { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(30,215,96,0.15); color: #1ed760; font-weight: 800; }
       #brd-toast-host .brd-toast-error .brd-toast-icon { color: #ff7676; background: rgba(255,90,90,0.15); }
-      #brd-toast-host .brd-toast-message { flex: 1; }
-      #brd-toast-host .brd-toast-close { border: 0; background: transparent; color: #a7a7a7; font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+      #brd-toast-host .brd-toast-message { flex: 1 1 auto; min-width: 0; color: #fff; overflow-wrap: anywhere; }
+      #brd-toast-host .brd-toast-close { flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 8px; background: rgba(255,255,255,0.07); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
       #brd-toast-host .brd-toast-close:hover { color: #fff; }
       #brd-toast-host .brd-toast-out { opacity: 0; transform: translateX(12px); transition: opacity 180ms ease, transform 180ms ease; }
       @keyframes brdToastIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -542,7 +542,8 @@
       #releaseDate .brd-label { margin-left: 6px; font-size: 0.8em; opacity: 0.6; display: inline-flex; align-items: center; font-style: italic; }
       #releaseDate .brd-popularity svg, #releaseDate .brd-audio-features svg, #releaseDate .brd-label svg { margin-right: 4px; opacity: 0.9; }
       
-      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: linear-gradient(135deg, rgba(38,42,48,0.94), rgba(20,23,28,0.9)); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 6px 12px 6px 8px; color: var(--spice-text, #fff); box-shadow: 0 8px 24px rgba(0,0,0,0.34), inset 0 1px rgba(255,255,255,0.06); backdrop-filter: blur(12px); pointer-events: auto; gap: 5px; }
+      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: linear-gradient(135deg, rgba(45,50,58,0.68), rgba(22,26,32,0.56)); border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 6px 12px 6px 8px; color: var(--spice-text, #fff); box-shadow: 0 10px 28px rgba(0,0,0,0.38), inset 0 1px rgba(255,255,255,0.12); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); pointer-events: auto; gap: 5px; }
+      #releaseDate.brd-pill.brd-pill-style-glass { background: linear-gradient(135deg, rgba(48,54,63,0.64), rgba(23,27,33,0.5)); border-color: rgba(255,255,255,0.26); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); }
       #releaseDate.brd-pill.brd-pill-hide-idle { opacity: 0; transform: translateY(5px) scale(.98); transition: opacity 180ms ease, transform 180ms ease; }
       #releaseDate.brd-pill.brd-pill-hide-idle:hover, #releaseDate.brd-pill.brd-pill-hide-idle:focus-within { opacity: 1; transform: translateY(0) scale(1); }
       #releaseDate.brd-pill.brd-pill-style-spotify { background: #191919; border-color: #303030; box-shadow: 0 6px 18px rgba(0,0,0,.38); backdrop-filter: none; }
@@ -818,6 +819,15 @@
     document.body.appendChild(modal);
   }
 
+  function refreshReleaseDateSettings() {
+    displayReleaseDate();
+    setTimeout(() => {
+      if (localStorage.getItem('position') !== 'top-header-pill') return;
+      const livePillExists = Array.from(document.querySelectorAll('#releaseDate.brd-pill')).some(el => !el.closest('.brd-preview-container'));
+      if (!livePillExists) displayReleaseDate();
+    }, 350);
+  }
+
   function createToggle(key, text) {
     const div = document.createElement('div');
     div.className = 'Dropdown-container';
@@ -833,7 +843,7 @@
     inp.checked = localStorage.getItem(key) === 'true';
     inp.onchange = (e) => {
       localStorage.setItem(key, e.target.checked ? 'true' : 'false');
-      displayReleaseDate();
+      refreshReleaseDateSettings();
     };
     
     const slider = document.createElement('span');
@@ -902,7 +912,7 @@
         opt.classList.add('brd-selected');
         closeAll();
         if (onChange) onChange(o.value);
-        else displayReleaseDate();
+        else refreshReleaseDateSettings();
       };
       list.appendChild(opt);
     });
@@ -1256,15 +1266,20 @@
     let drag = null;
     grip.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
       const rect = pill.getBoundingClientRect();
       drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, x: rect.left, y: rect.top, moved: false, frame: 0 };
-      grip.setPointerCapture(event.pointerId);
+      window.addEventListener('pointermove', moveDrag, { passive: false });
+      window.addEventListener('pointerup', finishDrag);
+      window.addEventListener('pointercancel', finishDrag);
     });
-    grip.addEventListener('pointermove', event => {
+    const moveDrag = event => {
       if (!drag || drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
       if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
       if (!drag.moved) return;
+      event.preventDefault();
       drag.x = Math.max(0, Math.min(drag.left + dx, innerWidth - pill.offsetWidth));
       drag.y = Math.max(0, Math.min(drag.top + dy, innerHeight - pill.offsetHeight));
       if (!drag.frame) drag.frame = requestAnimationFrame(() => {
@@ -1272,9 +1287,12 @@
         pill.style.transform = `translate3d(${drag.x - drag.left}px, ${drag.y - drag.top}px, 0)`;
         drag.frame = 0;
       });
-    });
+    };
     const finishDrag = event => {
       if (!drag || drag.id !== event.pointerId) return;
+      window.removeEventListener('pointermove', moveDrag);
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
       if (drag.moved) {
         if (drag.frame) cancelAnimationFrame(drag.frame);
         pill.style.left = `${drag.x}px`; pill.style.top = `${drag.y}px`;

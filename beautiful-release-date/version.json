@@ -1,6 +1,15 @@
 {
-  "version": "1.11.74",
+  "version": "1.11.76",
   "changelogs": {
+    "1.11.76": [
+      "Made pill dragging follow pointer movement reliably, reapplied pill styles after settings rebuilds, and increased the Glass preset transparency."
+    ],
+    "1.11.75": [
+      "Improved toast readability with brighter text, more space, and reliable wrapping so notification messages stay clear beside the dismiss button."
+    ],
+    "1.11.75": [
+      "Improved toast readability with brighter text, more space, and reliable wrapping so notification messages stay clear beside the dismiss button."
+    ],
     "1.11.74": [
       "Fixed pill recovery after settings changes by ignoring the settings preview when checking for the live date.",
       "Added an option to hide the floating pill until hover and selectable glass, Spotify dark, soft light, and green accent styles.",
@@ -82,8 +91,6 @@
     ]
   },
   "changelog": [
-    "Fixed pill recovery after settings changes by ignoring the settings preview when checking for the live date.",
-    "Added an option to hide the floating pill until hover and selectable glass, Spotify dark, soft light, and green accent styles.",
-    "Redesigned extension notifications as compact dismissible toasts."
+    "Made pill dragging follow pointer movement reliably, reapplied pill styles after settings rebuilds, and increased the Glass preset transparency."
   ]
 }
