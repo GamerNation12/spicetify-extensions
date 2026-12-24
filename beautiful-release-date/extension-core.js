@@ -50,9 +50,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.77';
+  let BRD_VERSION = '1.11.78';
   let BRD_CHANGELOG_LINES = [
-    "Reduced drag lag by disabling blur and transitions while moving the pill and caching its drag bounds."
+    "Reduced Spotify UI style recalculation by replacing broad :has() rules with a class on the active track-info element."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -566,15 +566,16 @@
 
       body.brd-hide-video .main-nowPlayingWidget-nowPlaying [aria-label*="video" i], 
       body.brd-hide-video .main-nowPlayingWidget-nowPlaying [aria-label*="Video" i] { display: none !important; }
-      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate), .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate), [data-testid="context-item-info-artists"]:has(#releaseDate), [data-testid="context-item-info-title"]:has(#releaseDate), [data-testid="context-item-info-subtitles"]:has(#releaseDate) { min-width: 0 !important; overflow: hidden !important; display: flex !important; align-items: center !important; flex-wrap: nowrap !important; position: relative !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; direction: ltr !important; }
-      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate) *, .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate) *, [data-testid="context-item-info-artists"]:has(#releaseDate) *, [data-testid="context-item-info-title"]:has(#releaseDate) *, [data-testid="context-item-info-subtitles"]:has(#releaseDate) * { &::before, &::after, &::marker { content: none !important; display: none !important; width: 0 !important; height: 0 !important; } }
-      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists:has(#releaseDate) > *:not(#releaseDate), .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name:has(#releaseDate) > *:not(#releaseDate), [data-testid="context-item-info-artists"]:has(#releaseDate) > *:not(#releaseDate), [data-testid="context-item-info-title"]:has(#releaseDate) > *:not(#releaseDate), [data-testid="context-item-info-subtitles"]:has(#releaseDate) > *:not(#releaseDate) { min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; flex: 0 1 auto !important; padding-right: 4px !important; }
+      .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists.brd-has-release-date, .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name.brd-has-release-date, [data-testid="context-item-info-artists"].brd-has-release-date, [data-testid="context-item-info-title"].brd-has-release-date, [data-testid="context-item-info-subtitles"].brd-has-release-date { min-width: 0 !important; overflow: hidden !important; display: flex !important; align-items: center !important; flex-wrap: nowrap !important; position: relative !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; direction: ltr !important; }
+      .brd-has-release-date *::before, .brd-has-release-date *::after, .brd-has-release-date *::marker { content: none !important; display: none !important; width: 0 !important; height: 0 !important; }
+      .brd-has-release-date > *:not(#releaseDate) { min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; flex: 0 1 auto !important; padding-right: 4px !important; }
     `;
     return style;
   }
 
 
   function createSettingsMenu() {
+    if (window.BRD_STATE?.settingsCooldown) clearInterval(window.BRD_STATE.settingsCooldown);
     if (document.getElementById('settingsMenu')) document.getElementById('settingsMenu').remove();
     
     const menu = document.createElement('div');
@@ -724,11 +725,13 @@
             updateBtn.style.cursor = 'pointer';
             updateBtn.textContent = 'Check for Updates';
             if (cooldownInterval) clearInterval(cooldownInterval);
+            if (window.BRD_STATE.settingsCooldown === cooldownInterval) window.BRD_STATE.settingsCooldown = null;
         }
     }
     
     updateBtnState();
     cooldownInterval = setInterval(updateBtnState, 1000);
+    window.BRD_STATE.settingsCooldown = cooldownInterval;
 
     updateBtn.onclick = () => {
         if (updateBtn.disabled) return;
@@ -741,6 +744,7 @@
             updateBtnState();
             if (cooldownInterval) clearInterval(cooldownInterval);
             cooldownInterval = setInterval(updateBtnState, 1000);
+            window.BRD_STATE.settingsCooldown = cooldownInterval;
         });
     };
     updateBtnContainer.appendChild(updateBtn);
@@ -1164,6 +1168,7 @@
       document.querySelectorAll('#releaseDate').forEach(el => {
           if (!el.closest('.brd-preview-container')) el.remove();
       });
+      document.querySelectorAll('.brd-has-release-date').forEach(el => el.classList.remove('brd-has-release-date'));
 
       const root = buildReleaseDateElement({ releaseDate, album, popularity, audioFeatures, explicit, label, trackId, spicyLyricsPosition: localStorage.getItem('spicyLyricsPosition') || '.Metadata .Artists' });
       root.id = 'releaseDate';
@@ -1210,6 +1215,7 @@
               // Let the auto-check interval below retry once the widget DOM renders.
               target = null;
           } else {
+              if (target) target.classList.add('brd-has-release-date');
               if (target) target.appendChild(root);
           }
       }
@@ -1454,6 +1460,7 @@
       if (window.BRD_STATE.fullscreen) document.removeEventListener('fullscreenchange', window.BRD_STATE.fullscreen);
       if (window.BRD_STATE.testPluginHandler) window.removeEventListener('testPluginToggle', window.BRD_STATE.testPluginHandler);
       if (window.BRD_STATE.spicyAutoCheck) clearInterval(window.BRD_STATE.spicyAutoCheck);
+      if (window.BRD_STATE.settingsCooldown) clearInterval(window.BRD_STATE.settingsCooldown);
       if (document.getElementById('brd-style')) document.getElementById('brd-style').remove();
       if (document.getElementById('brd-backdrop')) document.getElementById('brd-backdrop').remove();
       if (document.getElementById('settingsMenu')) document.getElementById('settingsMenu').remove();

@@ -1,6 +1,10 @@
 {
-  "version": "1.11.77",
+  "version": "1.11.78",
   "changelogs": {
+    "1.11.78": [
+      "Reduced Spotify UI style recalculation by replacing broad :has() rules with a class on the active track-info element.",
+      "Clear the settings update-check timer when rebuilding the menu or reloading the extension."
+    ],
     "1.11.77": [
       "Reduced drag lag by disabling blur and transitions while moving the pill and caching its drag bounds."
     ],
@@ -94,6 +98,7 @@
     ]
   },
   "changelog": [
-    "Reduced drag lag by disabling blur and transitions while moving the pill and caching its drag bounds."
+    "Reduced Spotify UI style recalculation by replacing broad :has() rules with a class on the active track-info element.",
+    "Clear the settings update-check timer when rebuilding the menu or reloading the extension."
   ]
 }
