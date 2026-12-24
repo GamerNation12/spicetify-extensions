@@ -11,9 +11,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.68';
+  let BRD_VERSION = '1.11.72';
   let BRD_CHANGELOG_LINES = [
-    "Added Spotify Search heuristic to find the true original release date of tracks, bypassing the 'Remastered' dates."
+    "Added a draggable floating date pill that remembers its position. Improved startup, loading, update, and error notifications."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -493,8 +493,9 @@
       #releaseDate .brd-label { margin-left: 6px; font-size: 0.8em; opacity: 0.6; display: inline-flex; align-items: center; font-style: italic; }
       #releaseDate .brd-popularity svg, #releaseDate .brd-audio-features svg, #releaseDate .brd-label svg { margin-right: 4px; opacity: 0.9; }
       
-      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; padding: 4px 14px; color: var(--spice-text, #fff); box-shadow: 0 4px 12px rgba(0,0,0,0.4); backdrop-filter: blur(8px); pointer-events: auto; }
-      #releaseDate.brd-pill:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.3); }
+      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; padding: 4px 14px; color: var(--spice-text, #fff); box-shadow: 0 4px 12px rgba(0,0,0,0.4); backdrop-filter: blur(8px); pointer-events: auto; cursor: grab; touch-action: none; }
+      #releaseDate.brd-pill:active { cursor: grabbing; }
+      #releaseDate.brd-pill:hover { border-color: rgba(255,255,255,0.3); }
       #releaseDate.brd-pill .brd-sep { display: none; }
       #releaseDate.brd-pill a { border: none !important; padding: 0; }
       #releaseDate.brd-spicy-inline { opacity: 0; animation: brdSlideIn 0.4s ease forwards; }
@@ -970,7 +971,7 @@
               try { localStorage.setItem('brd_track_cache_v2', JSON.stringify(Array.from(trackCache.entries()))); } catch (err) {}
           }
           displayReleaseDate();
-          Spicetify.showNotification("Refreshing Track Metadata...");
+          Spicetify.showNotification("Refreshing release date metadata…");
       };
       root.appendChild(refreshBtn);
 
@@ -1131,6 +1132,8 @@
           }
       }
 
+      if (root.classList.contains('brd-pill')) enablePillDragging(root);
+
       // Auto-refresh: re-inject #releaseDate if it's missing from the DOM
       // (e.g. Spotify hasn't rendered the now-playing widget yet on song change).
       if (window.BRD_STATE.spicyAutoCheck) clearInterval(window.BRD_STATE.spicyAutoCheck);
@@ -1158,6 +1161,48 @@
     if (f === 'DD-MM-YYYY') return `${dd}-${mm}-${yyyy}`;
     if (f === 'MM-DD-YYYY') return `${mm}-${dd}-${yyyy}`;
     return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function enablePillDragging(pill) {
+    const key = 'brd_pill_position';
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        pill.style.left = `${Math.max(0, Math.min(saved.x, innerWidth - pill.offsetWidth))}px`;
+        pill.style.top = `${Math.max(0, Math.min(saved.y, innerHeight - pill.offsetHeight))}px`;
+        pill.style.right = 'auto'; pill.style.bottom = 'auto';
+      }
+    } catch (_) {}
+
+    let drag = null;
+    pill.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      const rect = pill.getBoundingClientRect();
+      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, moved: false };
+      pill.setPointerCapture(event.pointerId);
+    });
+    pill.addEventListener('pointermove', event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (!drag.moved) return;
+      pill.style.left = `${Math.max(0, Math.min(drag.left + dx, innerWidth - pill.offsetWidth))}px`;
+      pill.style.top = `${Math.max(0, Math.min(drag.top + dy, innerHeight - pill.offsetHeight))}px`;
+      pill.style.right = 'auto'; pill.style.bottom = 'auto';
+    });
+    pill.addEventListener('pointerup', event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      if (drag.moved) {
+        const rect = pill.getBoundingClientRect();
+        localStorage.setItem(key, JSON.stringify({ x: rect.left, y: rect.top }));
+        pill.dataset.brdDragged = 'true';
+        setTimeout(() => delete pill.dataset.brdDragged, 0);
+      }
+      drag = null;
+    });
+    pill.addEventListener('click', event => {
+      if (pill.dataset.brdDragged) { event.preventDefault(); event.stopPropagation(); }
+    }, true);
   }
 
   function computeAgeString(d) {
@@ -1242,7 +1287,7 @@
             if (btn) btn.textContent = 'Updating...';
             await applyOTAUpdate(latestVersion);
           } else {
-            Spicetify.showNotification(`New version ${latestVersion} is available! Run 'spicetify apply' to update.`);
+            Spicetify.showNotification(`Beautiful Release Date v${latestVersion} is available. Open Settings and choose Check for Updates.`);
           }
         } else {
           log('Already on latest version.');
@@ -1255,9 +1300,9 @@
       log('Failed to check for updates', e);
       if (manual) {
         if (e.name === 'AbortError') {
-            Spicetify.showNotification('Failed to check for updates (Connection Timeout).');
+            Spicetify.showNotification('Release date update check timed out. Try again from Settings.');
         } else {
-            Spicetify.showNotification('Failed to check for updates (Network Error).');
+            Spicetify.showNotification('Could not check for release date updates. Check your connection and try again.');
         }
       }
     }
@@ -1265,7 +1310,7 @@
 
   async function applyOTAUpdate(latestVersion) {
     try {
-      Spicetify.showNotification('Downloading update...');
+      Spicetify.showNotification(`Downloading Beautiful Release Date ${latestVersion}…`);
       const CODE_URL = "https://raw.githubusercontent.com/GamerNation12/spicetify-extensions/main/beautiful-release-date/extension-core.js";
       const res = await fetch(`${CODE_URL}?t=${Date.now()}`);
       if (!res.ok) throw new Error('Failed to fetch code');
@@ -1274,10 +1319,10 @@
       const localUrl = URL.createObjectURL(blob);
       await import(localUrl);
       URL.revokeObjectURL(localUrl);
-      Spicetify.showNotification(`Successfully updated to v${latestVersion}!`);
+      Spicetify.showNotification(`Beautiful Release Date updated to v${latestVersion}.`);
     } catch (e) {
       log('OTA Update failed', e);
-      Spicetify.showNotification('Update failed. See console.');
+      Spicetify.showNotification(`Update failed: ${e.message || 'download or startup error'}. Try again later.`);
     }
   }
 
@@ -1297,7 +1342,7 @@
         BRD_VERSION = localStorage.getItem('brd_last_version') || 'Unknown';
         try { BRD_CHANGELOG_LINES = JSON.parse(localStorage.getItem('brd_last_changelog') || '[]'); } catch(err) {}
       }
-      Spicetify.showNotification(`BRD Booting: v${BRD_VERSION}`);
+      Spicetify.showNotification(`Beautiful Release Date is ready (v${BRD_VERSION}).`);
     // Hot-reload cleanup
     if (window.BRD_STATE) {
       if (window.BRD_STATE.songchange) Spicetify.Player.removeEventListener('songchange', window.BRD_STATE.songchange);
@@ -1380,7 +1425,7 @@
     
 
     } catch (err) {
-      Spicetify.showNotification("BRD Boot Crash: " + err.message);
+      Spicetify.showNotification(`Beautiful Release Date could not start: ${err.message || 'unknown error'}.`);
       error("Boot crash", err);
     }
   }

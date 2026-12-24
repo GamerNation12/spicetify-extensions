@@ -1,6 +1,10 @@
 {
-  "version": "1.11.71",
+  "version": "1.11.72",
   "changelogs": {
+    "1.11.72": [
+      "Added a draggable floating date pill that remembers its position across track changes and restarts.",
+      "Improved startup, loading, update progress, and error notifications with clearer extension names and next steps."
+    ],
     "1.11.71": [
       "Fixed: release date only appeared after skipping to the next song. The auto-check interval now runs every 1 second and checks globally for #releaseDate (not just inside Spicy Lyrics), so it retries injection once Spotify renders the now-playing widget. No longer forces a body pill when the user did not choose the pill position."
     ],
@@ -69,6 +73,7 @@
     ]
   },
   "changelog": [
-    "Fixed: release date only appeared after skipping to the next song. The auto-check interval now runs every 1 second and checks globally for #releaseDate (not just inside Spicy Lyrics), so it retries injection once Spotify renders the now-playing widget. No longer forces a body pill when the user did not choose the pill position."
+    "Added a draggable floating date pill that remembers its position across track changes and restarts.",
+    "Improved startup, loading, update progress, and error notifications with clearer extension names and next steps."
   ]
 }
