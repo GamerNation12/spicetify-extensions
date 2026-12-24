@@ -1,6 +1,10 @@
 {
-  "version": "1.11.72",
+  "version": "1.11.73",
   "changelogs": {
+    "1.11.73": [
+      "Added a dedicated pill drag grip so settings and date links stay clickable.",
+      "Smoothed pill movement, refreshed its glass styling, and reduced console and reinjection polling overhead."
+    ],
     "1.11.72": [
       "Added a draggable floating date pill that remembers its position across track changes and restarts.",
       "Improved startup, loading, update progress, and error notifications with clearer extension names and next steps."
@@ -73,7 +77,7 @@
     ]
   },
   "changelog": [
-    "Added a draggable floating date pill that remembers its position across track changes and restarts.",
-    "Improved startup, loading, update progress, and error notifications with clearer extension names and next steps."
+    "Added a dedicated pill drag grip so settings and date links stay clickable.",
+    "Smoothed pill movement, refreshed its glass styling, and reduced console and reinjection polling overhead."
   ]
 }

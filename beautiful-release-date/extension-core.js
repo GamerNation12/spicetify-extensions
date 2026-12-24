@@ -3,7 +3,7 @@
 // DESCRIPTION: Displays the currently playing track's original release date with beautiful dynamic themes.
 
 (() => {
-  const DEBUG = true;
+  const DEBUG = false;
   const log = (...args) => { if (DEBUG) console.log('[Release Date]', ...args); };
   const error = (...args) => console.error('[Release Date]', ...args);
 
@@ -11,9 +11,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.72';
+  let BRD_VERSION = '1.11.73';
   let BRD_CHANGELOG_LINES = [
-    "Added a draggable floating date pill that remembers its position. Improved startup, loading, update, and error notifications."
+    "Added a dedicated pill drag grip so settings and date links stay clickable. Smoothed pill movement, refreshed its glass styling, and reduced console and reinjection polling overhead."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -493,9 +493,12 @@
       #releaseDate .brd-label { margin-left: 6px; font-size: 0.8em; opacity: 0.6; display: inline-flex; align-items: center; font-style: italic; }
       #releaseDate .brd-popularity svg, #releaseDate .brd-audio-features svg, #releaseDate .brd-label svg { margin-right: 4px; opacity: 0.9; }
       
-      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; padding: 4px 14px; color: var(--spice-text, #fff); box-shadow: 0 4px 12px rgba(0,0,0,0.4); backdrop-filter: blur(8px); pointer-events: auto; cursor: grab; touch-action: none; }
-      #releaseDate.brd-pill:active { cursor: grabbing; }
-      #releaseDate.brd-pill:hover { border-color: rgba(255,255,255,0.3); }
+      #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: linear-gradient(135deg, rgba(38,42,48,0.94), rgba(20,23,28,0.9)); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 6px 12px 6px 8px; color: var(--spice-text, #fff); box-shadow: 0 8px 24px rgba(0,0,0,0.34), inset 0 1px rgba(255,255,255,0.06); backdrop-filter: blur(12px); pointer-events: auto; gap: 5px; }
+      #releaseDate.brd-pill:hover { border-color: rgba(255,255,255,0.32); box-shadow: 0 10px 28px rgba(0,0,0,0.42), inset 0 1px rgba(255,255,255,0.08); }
+      #releaseDate .brd-pill-grip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 20px; flex: 0 0 16px; border: 0; padding: 0; border-radius: 999px; background: transparent; color: currentColor; opacity: 0.45; cursor: grab; touch-action: none; }
+      #releaseDate .brd-pill-grip:hover { opacity: 0.9; background: rgba(255,255,255,0.08); }
+      #releaseDate .brd-pill-grip:active { cursor: grabbing; }
+      #releaseDate .brd-pill-grip svg { width: 12px; height: 12px; fill: currentColor; }
       #releaseDate.brd-pill .brd-sep { display: none; }
       #releaseDate.brd-pill a { border: none !important; padding: 0; }
       #releaseDate.brd-spicy-inline { opacity: 0; animation: brdSlideIn 0.4s ease forwards; }
@@ -1141,7 +1144,7 @@
           if (!document.querySelector('#releaseDate')) {
               displayReleaseDate();
           }
-      }, 1000);
+      }, 3000);
 
 
       if (localStorage.getItem('hideVideoBtn') === 'true') {
@@ -1165,6 +1168,13 @@
 
   function enablePillDragging(pill) {
     const key = 'brd_pill_position';
+    const grip = document.createElement('button');
+    grip.type = 'button';
+    grip.className = 'brd-pill-grip';
+    grip.title = 'Drag date pill';
+    grip.setAttribute('aria-label', 'Drag date pill');
+    grip.innerHTML = '<svg viewBox="0 0 12 16" aria-hidden="true"><circle cx="4" cy="3" r="1"/><circle cx="8" cy="3" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="4" cy="13" r="1"/><circle cx="8" cy="13" r="1"/></svg>';
+    pill.prepend(grip);
     try {
       const saved = JSON.parse(localStorage.getItem(key) || 'null');
       if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
@@ -1175,34 +1185,37 @@
     } catch (_) {}
 
     let drag = null;
-    pill.addEventListener('pointerdown', event => {
+    grip.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
       const rect = pill.getBoundingClientRect();
-      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, moved: false };
-      pill.setPointerCapture(event.pointerId);
+      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, x: rect.left, y: rect.top, moved: false, frame: 0 };
+      grip.setPointerCapture(event.pointerId);
     });
-    pill.addEventListener('pointermove', event => {
+    grip.addEventListener('pointermove', event => {
       if (!drag || drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
       if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
       if (!drag.moved) return;
-      pill.style.left = `${Math.max(0, Math.min(drag.left + dx, innerWidth - pill.offsetWidth))}px`;
-      pill.style.top = `${Math.max(0, Math.min(drag.top + dy, innerHeight - pill.offsetHeight))}px`;
-      pill.style.right = 'auto'; pill.style.bottom = 'auto';
+      drag.x = Math.max(0, Math.min(drag.left + dx, innerWidth - pill.offsetWidth));
+      drag.y = Math.max(0, Math.min(drag.top + dy, innerHeight - pill.offsetHeight));
+      if (!drag.frame) drag.frame = requestAnimationFrame(() => {
+        if (!drag) return;
+        pill.style.transform = `translate3d(${drag.x - drag.left}px, ${drag.y - drag.top}px, 0)`;
+        drag.frame = 0;
+      });
     });
-    pill.addEventListener('pointerup', event => {
+    const finishDrag = event => {
       if (!drag || drag.id !== event.pointerId) return;
       if (drag.moved) {
-        const rect = pill.getBoundingClientRect();
-        localStorage.setItem(key, JSON.stringify({ x: rect.left, y: rect.top }));
-        pill.dataset.brdDragged = 'true';
-        setTimeout(() => delete pill.dataset.brdDragged, 0);
+        if (drag.frame) cancelAnimationFrame(drag.frame);
+        pill.style.left = `${drag.x}px`; pill.style.top = `${drag.y}px`;
+        pill.style.right = 'auto'; pill.style.bottom = 'auto'; pill.style.transform = 'none';
+        try { localStorage.setItem(key, JSON.stringify({ x: drag.x, y: drag.y })); } catch (_) {}
       }
       drag = null;
-    });
-    pill.addEventListener('click', event => {
-      if (pill.dataset.brdDragged) { event.preventDefault(); event.stopPropagation(); }
-    }, true);
+    };
+    grip.addEventListener('pointerup', finishDrag);
+    grip.addEventListener('pointercancel', finishDrag);
   }
 
   function computeAgeString(d) {
