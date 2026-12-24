@@ -1,6 +1,9 @@
 {
-  "version": "1.11.80",
+  "version": "1.11.81",
   "changelogs": {
+    "1.11.81": [
+      "Improved the PC settings layout with a wider two-column panel and dropdowns that open upward near the bottom of the screen."
+    ],
     "1.11.80": [
       "Expanded the Christmas theme across the settings menu, pill, inline date, and notifications. The drag grip stays hidden until hover or focus."
     ],
@@ -104,6 +107,6 @@
     ]
   },
   "changelog": [
-    "Expanded the Christmas theme across the settings menu, pill, inline date, and notifications. The drag grip stays hidden until hover or focus."
+    "Improved the PC settings layout with a wider two-column panel and dropdowns that open upward near the bottom of the screen."
   ]
 }

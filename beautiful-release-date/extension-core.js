@@ -50,9 +50,9 @@
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.80';
+  let BRD_VERSION = '1.11.81';
   let BRD_CHANGELOG_LINES = [
-    "Expanded the Christmas theme across the settings menu, pill, inline date, and notifications. The drag grip stays hidden until hover or focus."
+    "Improved the PC settings layout with a wider two-column panel and dropdowns that open upward near the bottom of the screen."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -392,6 +392,7 @@
       .brd-options {
         position: absolute; inset-inline: 0; top: calc(100% + 6px); border-radius: 8px; padding: 4px; z-index: 10; max-height: 220px; overflow-y: auto;
       }
+      .brd-options.brd-options-up { top: auto; bottom: calc(100% + 6px); }
       .brd-option { padding: 8px 12px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
       
       /* Switches */
@@ -596,6 +597,14 @@
       .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-artists.brd-has-release-date, .main-nowPlayingWidget-nowPlaying:not(#upcomingSongDiv) .main-trackInfo-name.brd-has-release-date, [data-testid="context-item-info-artists"].brd-has-release-date, [data-testid="context-item-info-title"].brd-has-release-date, [data-testid="context-item-info-subtitles"].brd-has-release-date { min-width: 0 !important; overflow: hidden !important; display: flex !important; align-items: center !important; flex-wrap: nowrap !important; position: relative !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; direction: ltr !important; }
       .brd-has-release-date *::before, .brd-has-release-date *::after, .brd-has-release-date *::marker { content: none !important; display: none !important; width: 0 !important; height: 0 !important; }
       .brd-has-release-date > *:not(#releaseDate) { min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; flex: 0 1 auto !important; padding-right: 4px !important; }
+
+      @media (min-width: 900px) {
+        #settingsMenu { width: min(88vw, 900px); max-height: calc(100vh - 48px); overflow-y: auto; padding: 28px 32px; gap: 14px; }
+        #settingsMenu .brd-tabs-header { gap: 12px; margin-bottom: 8px; }
+        #settingsMenu .brd-tab-content.brd-active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+        #settingsMenu .Dropdown-container { min-width: 0; }
+        #settingsMenu .brd-select { min-width: 170px; max-width: 240px; }
+      }
     `;
     return style;
   }
@@ -929,6 +938,7 @@
     const closeAll = () => {
       button.classList.remove('brd-open');
       list.style.display = 'none';
+      list.classList.remove('brd-options-up');
       chevron.style.transform = 'rotate(0deg)';
       document.removeEventListener('click', onDocClick);
     };
@@ -961,12 +971,14 @@
         document.querySelectorAll('.brd-options').forEach(el => {
           if (el !== list) {
             el.style.display = 'none';
+            el.classList.remove('brd-options-up');
             el.previousElementSibling.classList.remove('brd-open');
             const otherChevron = el.previousElementSibling.querySelector('.brd-chevron');
             if (otherChevron) otherChevron.style.transform = 'rotate(0deg)';
           }
         });
         button.classList.add('brd-open');
+        list.classList.toggle('brd-options-up', window.innerHeight - button.getBoundingClientRect().bottom < 250);
         list.style.display = 'block';
         chevron.style.transform = 'rotate(180deg)';
         setTimeout(() => document.addEventListener('click', onDocClick), 10);
