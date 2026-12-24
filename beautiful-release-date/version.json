@@ -1,6 +1,11 @@
 {
-  "version": "1.11.73",
+  "version": "1.11.74",
   "changelogs": {
+    "1.11.74": [
+      "Fixed pill recovery after settings changes by ignoring the settings preview when checking for the live date.",
+      "Added an option to hide the floating pill until hover and selectable glass, Spotify dark, soft light, and green accent styles.",
+      "Redesigned extension notifications as compact dismissible toasts."
+    ],
     "1.11.73": [
       "Added a dedicated pill drag grip so settings and date links stay clickable.",
       "Smoothed pill movement, refreshed its glass styling, and reduced console and reinjection polling overhead."
@@ -77,7 +82,8 @@
     ]
   },
   "changelog": [
-    "Added a dedicated pill drag grip so settings and date links stay clickable.",
-    "Smoothed pill movement, refreshed its glass styling, and reduced console and reinjection polling overhead."
+    "Fixed pill recovery after settings changes by ignoring the settings preview when checking for the live date.",
+    "Added an option to hide the floating pill until hover and selectable glass, Spotify dark, soft light, and green accent styles.",
+    "Redesigned extension notifications as compact dismissible toasts."
   ]
 }

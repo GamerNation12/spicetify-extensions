@@ -7,13 +7,52 @@
   const log = (...args) => { if (DEBUG) console.log('[Release Date]', ...args); };
   const error = (...args) => console.error('[Release Date]', ...args);
 
+  function showBRDNotification(message, kind = 'info') {
+    if (!document.body) return;
+    const hostId = 'brd-toast-host';
+    let host = document.getElementById(hostId);
+    if (!host) {
+      host = document.createElement('div');
+      host.id = hostId;
+      host.setAttribute('aria-live', 'polite');
+      host.setAttribute('aria-atomic', 'false');
+      document.body.appendChild(host);
+    }
+    const text = String(message);
+    if (/failed|could not|timed out|crash|error/i.test(text)) kind = 'error';
+    else if (/ready|success|updated/i.test(text)) kind = 'success';
+    const toast = document.createElement('div');
+    toast.className = `brd-toast brd-toast-${kind}`;
+    const icon = document.createElement('span');
+    icon.className = 'brd-toast-icon';
+    icon.textContent = kind === 'error' ? '!' : kind === 'success' ? '✓' : '♫';
+    const body = document.createElement('span');
+    body.className = 'brd-toast-message';
+    body.textContent = text;
+    const close = document.createElement('button');
+    close.className = 'brd-toast-close';
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    close.textContent = '×';
+    toast.append(icon, body, close);
+    host.appendChild(toast);
+    const dismiss = () => {
+      toast.classList.add('brd-toast-out');
+      setTimeout(() => toast.remove(), 180);
+    };
+    close.onclick = dismiss;
+    const timer = setTimeout(dismiss, 4800);
+    close.addEventListener('click', () => clearTimeout(timer), { once: true });
+    while (host.children.length > 4) host.firstElementChild.remove();
+  }
+
   console.info('✨ [GN | Beautiful Release Date] Successfully initialized.');
 
   // VERSIONING (Semantic Versioning: MAJOR.MINOR.PATCH)
   // Version and changelog are dynamically fetched from the website on boot.
-  let BRD_VERSION = '1.11.73';
+  let BRD_VERSION = '1.11.74';
   let BRD_CHANGELOG_LINES = [
-    "Added a dedicated pill drag grip so settings and date links stay clickable. Smoothed pill movement, refreshed its glass styling, and reduced console and reinjection polling overhead."
+    "Fixed pill recovery after settings changes, added hover hiding and selectable pill styles, and redesigned extension notifications as compact dismissible toasts."
   ];
   let currentPreviewRequestId = 0;
   let currentDisplayRequestId = 0;
@@ -327,6 +366,16 @@
       #settingsMenu * { box-sizing: border-box; }
       #brd-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; opacity: 0; transition: opacity 0.25s linear; backdrop-filter: blur(4px); }
       #brd-backdrop.brd-m3-animate { opacity: 1; }
+      #brd-toast-host { position: fixed; top: 20px; right: 20px; z-index: 11000; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+      #brd-toast-host .brd-toast { display: flex; align-items: center; gap: 11px; width: 100%; padding: 13px 14px; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; background: rgba(27,29,33,0.96); color: #f7f7f7; box-shadow: 0 12px 34px rgba(0,0,0,0.38); backdrop-filter: blur(18px); font: 500 13px/1.4 var(--font-family, sans-serif); pointer-events: auto; animation: brdToastIn 180ms cubic-bezier(.2,.8,.2,1) both; }
+      #brd-toast-host .brd-toast-icon { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(30,215,96,0.15); color: #1ed760; font-weight: 800; }
+      #brd-toast-host .brd-toast-error .brd-toast-icon { color: #ff7676; background: rgba(255,90,90,0.15); }
+      #brd-toast-host .brd-toast-message { flex: 1; }
+      #brd-toast-host .brd-toast-close { border: 0; background: transparent; color: #a7a7a7; font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+      #brd-toast-host .brd-toast-close:hover { color: #fff; }
+      #brd-toast-host .brd-toast-out { opacity: 0; transform: translateX(12px); transition: opacity 180ms ease, transform 180ms ease; }
+      @keyframes brdToastIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { #brd-toast-host .brd-toast { animation: none; } }
       
       #settingsMenu .brd-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
       #settingsMenu h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
@@ -494,6 +543,11 @@
       #releaseDate .brd-popularity svg, #releaseDate .brd-audio-features svg, #releaseDate .brd-label svg { margin-right: 4px; opacity: 0.9; }
       
       #releaseDate.brd-pill { position: fixed; bottom: 105px; left: 16px; z-index: 9999; background: linear-gradient(135deg, rgba(38,42,48,0.94), rgba(20,23,28,0.9)); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 6px 12px 6px 8px; color: var(--spice-text, #fff); box-shadow: 0 8px 24px rgba(0,0,0,0.34), inset 0 1px rgba(255,255,255,0.06); backdrop-filter: blur(12px); pointer-events: auto; gap: 5px; }
+      #releaseDate.brd-pill.brd-pill-hide-idle { opacity: 0; transform: translateY(5px) scale(.98); transition: opacity 180ms ease, transform 180ms ease; }
+      #releaseDate.brd-pill.brd-pill-hide-idle:hover, #releaseDate.brd-pill.brd-pill-hide-idle:focus-within { opacity: 1; transform: translateY(0) scale(1); }
+      #releaseDate.brd-pill.brd-pill-style-spotify { background: #191919; border-color: #303030; box-shadow: 0 6px 18px rgba(0,0,0,.38); backdrop-filter: none; }
+      #releaseDate.brd-pill.brd-pill-style-light { background: rgba(245,247,250,.96); border-color: rgba(0,0,0,.12); color: #202124; box-shadow: 0 8px 24px rgba(0,0,0,.2); backdrop-filter: blur(12px); }
+      #releaseDate.brd-pill.brd-pill-style-accent { background: linear-gradient(120deg, rgba(30,215,96,.22), rgba(45,115,220,.24)), rgba(20,23,28,.94); border-color: rgba(30,215,96,.4); box-shadow: 0 8px 24px rgba(30,215,96,.14); }
       #releaseDate.brd-pill:hover { border-color: rgba(255,255,255,0.32); box-shadow: 0 10px 28px rgba(0,0,0,0.42), inset 0 1px rgba(255,255,255,0.08); }
       #releaseDate .brd-pill-grip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 20px; flex: 0 0 16px; border: 0; padding: 0; border-radius: 999px; background: transparent; color: currentColor; opacity: 0.45; cursor: grab; touch-action: none; }
       #releaseDate .brd-pill-grip:hover { opacity: 0.9; background: rgba(255,255,255,0.08); }
@@ -585,6 +639,7 @@
     layoutTab.appendChild(createCustomDropdown('dateFormat', 'Date Format', dateformat));
     layoutTab.appendChild(createCustomDropdown('separator', 'Separator Style', separatorOpts));
     layoutTab.appendChild(createToggle('hideVideoBtn', 'Hide Music Video Button'));
+    layoutTab.appendChild(createToggle('hidePillUntilHover', 'Hide Pill Until Hover'));
     layoutTab.appendChild(createToggle('showRefreshBtn', 'Show Refresh Button'));
     layoutTab.appendChild(createToggle('spicyLyricsFullscreen', 'Show Release Date in Spicy Lyrics Fullscreen'));
 
@@ -619,12 +674,19 @@
       { value: "600", text: "Semi-Bold" },
       { value: "900", text: "Black" }
     ];
+    const pillStyleOpts = [
+      { value: 'glass', text: 'Glass' },
+      { value: 'spotify', text: 'Spotify Dark' },
+      { value: 'light', text: 'Soft Light' },
+      { value: 'accent', text: 'Green Accent' }
+    ];
     styleTab.appendChild(createCustomDropdown('menuTheme', 'Menu Theme', themeOpts, (newTheme) => {
         menu.className = `theme-${newTheme} brd-m3-animate`;
     }));
     styleTab.appendChild(createCustomDropdown('textColor', 'Text Color', colorOpts));
     styleTab.appendChild(createCustomDropdown('fontSize', 'Font Size', sizeOpts));
     styleTab.appendChild(createCustomDropdown('fontWeight', 'Font Weight', weightOpts));
+    styleTab.appendChild(createCustomDropdown('pillStyle', 'Floating Pill Style', pillStyleOpts));
 
 
     const updateBtnContainer = document.createElement('div');
@@ -974,7 +1036,7 @@
               try { localStorage.setItem('brd_track_cache_v2', JSON.stringify(Array.from(trackCache.entries()))); } catch (err) {}
           }
           displayReleaseDate();
-          Spicetify.showNotification("Refreshing release date metadata…");
+          showBRDNotification("Refreshing release date metadata…");
       };
       root.appendChild(refreshBtn);
 
@@ -1019,6 +1081,8 @@
       const lsPosition = localStorage.getItem('position');
       if (lsPosition === 'top-header-pill') {
           el.classList.add('brd-pill');
+          const previewStyle = localStorage.getItem('pillStyle') || 'glass';
+          if (['glass', 'spotify', 'light', 'accent'].includes(previewStyle)) el.classList.add(`brd-pill-style-${previewStyle}`);
           el.style.position = 'relative'; // Override fixed position so it stays in preview box
           el.style.inset = 'auto';
           // Keep the pill's background, border, and shadow intact
@@ -1119,6 +1183,10 @@
       } else if (lsPosition === 'top-header-pill') {
           target = document.body;
           root.classList.add('brd-pill');
+          const storedPillStyle = localStorage.getItem('pillStyle') || 'glass';
+          const pillStyle = ['glass', 'spotify', 'light', 'accent'].includes(storedPillStyle) ? storedPillStyle : 'glass';
+          root.classList.add(`brd-pill-style-${pillStyle}`);
+          if (localStorage.getItem('hidePillUntilHover') === 'true') root.classList.add('brd-pill-hide-idle');
           if (target) target.appendChild(root);
       } else {
           const resolved = findRDTarget(lsPosition);
@@ -1141,7 +1209,8 @@
       // (e.g. Spotify hasn't rendered the now-playing widget yet on song change).
       if (window.BRD_STATE.spicyAutoCheck) clearInterval(window.BRD_STATE.spicyAutoCheck);
       window.BRD_STATE.spicyAutoCheck = setInterval(() => {
-          if (!document.querySelector('#releaseDate')) {
+          const liveDateExists = Array.from(document.querySelectorAll('#releaseDate')).some(el => !el.closest('.brd-preview-container'));
+          if (!liveDateExists) {
               displayReleaseDate();
           }
       }, 3000);
@@ -1153,7 +1222,7 @@
           document.body.classList.remove('brd-hide-video');
       }
     } catch (e) { 
-        Spicetify.showNotification("BRD Crash: " + e.message);
+        showBRDNotification(`Release date display failed: ${e.message || 'unknown error'}.`, 'error');
         error(e); 
     }
   }
@@ -1300,11 +1369,11 @@
             if (btn) btn.textContent = 'Updating...';
             await applyOTAUpdate(latestVersion);
           } else {
-            Spicetify.showNotification(`Beautiful Release Date v${latestVersion} is available. Open Settings and choose Check for Updates.`);
+            showBRDNotification(`Beautiful Release Date v${latestVersion} is available. Open Settings and choose Check for Updates.`);
           }
         } else {
           log('Already on latest version.');
-          if (manual) Spicetify.showNotification(`No new update (v${latestVersion}). If you just pushed code, GitHub cache takes ~5 mins to refresh!`);
+          if (manual) showBRDNotification(`You have the latest version of Beautiful Release Date (v${latestVersion}).`, 'success');
         }
       } else {
         throw new Error('Non-200 OK response');
@@ -1313,9 +1382,9 @@
       log('Failed to check for updates', e);
       if (manual) {
         if (e.name === 'AbortError') {
-            Spicetify.showNotification('Release date update check timed out. Try again from Settings.');
+            showBRDNotification('Release date update check timed out. Try again from Settings.', 'error');
         } else {
-            Spicetify.showNotification('Could not check for release date updates. Check your connection and try again.');
+            showBRDNotification('Could not check for release date updates. Check your connection and try again.', 'error');
         }
       }
     }
@@ -1323,7 +1392,7 @@
 
   async function applyOTAUpdate(latestVersion) {
     try {
-      Spicetify.showNotification(`Downloading Beautiful Release Date ${latestVersion}…`);
+      showBRDNotification(`Downloading Beautiful Release Date ${latestVersion}…`);
       const CODE_URL = "https://raw.githubusercontent.com/GamerNation12/spicetify-extensions/main/beautiful-release-date/extension-core.js";
       const res = await fetch(`${CODE_URL}?t=${Date.now()}`);
       if (!res.ok) throw new Error('Failed to fetch code');
@@ -1332,10 +1401,10 @@
       const localUrl = URL.createObjectURL(blob);
       await import(localUrl);
       URL.revokeObjectURL(localUrl);
-      Spicetify.showNotification(`Beautiful Release Date updated to v${latestVersion}.`);
+      showBRDNotification(`Beautiful Release Date updated to v${latestVersion}.`, 'success');
     } catch (e) {
       log('OTA Update failed', e);
-      Spicetify.showNotification(`Update failed: ${e.message || 'download or startup error'}. Try again later.`);
+      showBRDNotification(`Update failed: ${e.message || 'download or startup error'}. Try again later.`, 'error');
     }
   }
 
@@ -1355,7 +1424,7 @@
         BRD_VERSION = localStorage.getItem('brd_last_version') || 'Unknown';
         try { BRD_CHANGELOG_LINES = JSON.parse(localStorage.getItem('brd_last_changelog') || '[]'); } catch(err) {}
       }
-      Spicetify.showNotification(`Beautiful Release Date is ready (v${BRD_VERSION}).`);
+      showBRDNotification(`Beautiful Release Date is ready (v${BRD_VERSION}).`, 'success');
     // Hot-reload cleanup
     if (window.BRD_STATE) {
       if (window.BRD_STATE.songchange) Spicetify.Player.removeEventListener('songchange', window.BRD_STATE.songchange);
@@ -1438,7 +1507,7 @@
     
 
     } catch (err) {
-      Spicetify.showNotification(`Beautiful Release Date could not start: ${err.message || 'unknown error'}.`);
+      showBRDNotification(`Beautiful Release Date could not start: ${err.message || 'unknown error'}.`, 'error');
       error("Boot crash", err);
     }
   }
